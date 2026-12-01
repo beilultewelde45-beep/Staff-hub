@@ -5,10 +5,12 @@ import { env } from '../config/env.js';
 import { connectDB } from '../config/db.js';
 import { createApp } from '../app.js';
 import { seedUsers, DEMO_PASSWORD } from '../seed/seed.js';
+import { seedEmployees } from '../seed/seedEmployees.js'; // <-- NEW (E-02)
 
 const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 await connectDB(replSet.getUri('staffhub'));
 await seedUsers();
+await seedEmployees(); // <-- NEW (E-02)
 
 const app = createApp({ sessionSecret: env.sessionSecret || 'dev-memory-secret' });
 const server = app.listen(env.port, () => {
