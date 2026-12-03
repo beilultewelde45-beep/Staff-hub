@@ -6,7 +6,6 @@ import { env, assertRuntimeEnv } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { User } from '../models/User.js';
 import { hashPassword } from '../utils/password.js';
-import { seedEmployees } from './seedEmployees.js'; // <-- NEW (E-02)
 
 export const DEMO_PASSWORD = 'Passw0rd!';
 
