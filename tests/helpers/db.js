@@ -5,7 +5,10 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 let replSet;
 
 export async function startDb() {
-  replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  replSet = await MongoMemoryReplSet.create({
+    replSet: { count: 1, storageEngine: 'wiredTiger' },
+    instanceOpts: [{ launchTimeout: 30000 }],
+  });
   await mongoose.connect(replSet.getUri('staffhub-test'));
   await Promise.all(Object.values(mongoose.models).map((m) => m.init())); // build unique indexes
 }

@@ -22,7 +22,7 @@ export const NAV = [
   {
     label: 'People',
     items: [
-      { href: '/employees', text: 'Employees', roles: ['hr', 'manager', 'payroll'] },
+      { href: '/employees', text: 'Employees', roles: ['hr', 'manager', 'payroll'], ready: true }, // ready: true <-- CHANGED (E-04)
       { href: '/attendance/team', text: 'Team attendance', roles: ['manager'] },
       { href: '/onboarding', text: 'Onboarding', roles: ['hr', 'manager', 'asset'] },
       { href: '/exits', text: 'Offboarding', roles: ['hr', 'asset', 'payroll'] },

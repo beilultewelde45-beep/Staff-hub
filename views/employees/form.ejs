@@ -1,0 +1,148 @@
+<%
+  const isEdit = mode === 'edit';
+  const v = (key) => (values[key] ?? '');
+  const sel = (a, b) => (String(a) === String(b) ? ' selected' : '');
+%>
+<div class="pagehead">
+  <div>
+    <h1><%= isEdit ? 'Edit employee' : 'New employee' %></h1>
+    <p class="muted"><%= isEdit ? employee.employeeNo : 'The employee number is assigned automatically.' %></p>
+  </div>
+  <a class="btn" href="/employees">Back to list</a>
+</div>
+
+<% if (formError) { %>
+  <div class="alert bad" role="alert"><%= formError %></div>
+<% } %>
+
+<form method="post" action="<%= isEdit ? '/employees/' + employee.id : '/employees' %>" class="stack" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <% if (isEdit) { %><input type="hidden" name="_method" value="PATCH"><% } %>
+
+  <section class="card">
+    <h2>Personal details</h2>
+    <div class="grid g2 stack">
+      <div>
+        <label for="firstName">First name <span class="req">*</span></label>
+        <input id="firstName" name="firstName" value="<%= v('firstName') %>" required>
+        <%- include('../partials/field-error', { error: errors.firstName }) %>
+      </div>
+      <div>
+        <label for="lastName">Last name <span class="req">*</span></label>
+        <input id="lastName" name="lastName" value="<%= v('lastName') %>" required>
+        <%- include('../partials/field-error', { error: errors.lastName }) %>
+      </div>
+      <div>
+        <label for="otherNames">Other names</label>
+        <input id="otherNames" name="otherNames" value="<%= v('otherNames') %>">
+        <%- include('../partials/field-error', { error: errors.otherNames }) %>
+      </div>
+      <div>
+        <label for="personalEmail">Personal email</label>
+        <input id="personalEmail" name="personalEmail" type="email" value="<%= v('personalEmail') %>">
+        <%- include('../partials/field-error', { error: errors.personalEmail }) %>
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="<%= v('phone') %>" placeholder="+256 700 000 000">
+        <%- include('../partials/field-error', { error: errors.phone }) %>
+      </div>
+      <div>
+        <label for="address">Address</label>
+        <input id="address" name="address" value="<%= v('address') %>">
+        <%- include('../partials/field-error', { error: errors.address }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Job</h2>
+    <div class="grid g2 stack">
+      <div>
+        <label for="workEmail">Work email</label>
+        <input id="workEmail" name="workEmail" type="email" value="<%= v('workEmail') %>">
+        <%- include('../partials/field-error', { error: errors.workEmail }) %>
+      </div>
+      <div>
+        <label for="jobTitle">Job title <span class="req">*</span></label>
+        <input id="jobTitle" name="jobTitle" value="<%= v('jobTitle') %>" required>
+        <%- include('../partials/field-error', { error: errors.jobTitle }) %>
+      </div>
+      <div>
+        <label for="department">Department <span class="req">*</span></label>
+        <select id="department" name="department" required>
+          <option value="">Choose…</option>
+          <% options.departments.forEach((d) => { %>
+            <option value="<%= d._id %>"<%= sel(d._id, v('department')) %>><%= d.name %></option>
+          <% }) %>
+        </select>
+        <%- include('../partials/field-error', { error: errors.department }) %>
+      </div>
+      <div>
+        <label for="manager">Line manager</label>
+        <select id="manager" name="manager">
+          <option value="">No manager</option>
+          <% options.managers.forEach((m) => { %>
+            <option value="<%= m._id %>"<%= sel(m._id, v('manager')) %>><%= m.label %></option>
+          <% }) %>
+        </select>
+        <%- include('../partials/field-error', { error: errors.manager }) %>
+      </div>
+      <div>
+        <label for="schedule">Work schedule <span class="req">*</span></label>
+        <select id="schedule" name="schedule" required>
+          <option value="">Choose…</option>
+          <% options.schedules.forEach((s) => { %>
+            <option value="<%= s._id %>"<%= sel(s._id, v('schedule')) %>><%= s.name %> (<%= s.startTime %>–<%= s.endTime %>)</option>
+          <% }) %>
+        </select>
+        <%- include('../partials/field-error', { error: errors.schedule }) %>
+      </div>
+      <div>
+        <label for="hireDate">Hire date <span class="req">*</span></label>
+        <input id="hireDate" name="hireDate" type="date" value="<%= v('hireDate') %>" required>
+        <%- include('../partials/field-error', { error: errors.hireDate }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Emergency contact</h2>
+    <div class="grid g3 stack">
+      <div>
+        <label for="emergencyName">Name</label>
+        <input id="emergencyName" name="emergencyName" value="<%= v('emergencyName') %>">
+        <%- include('../partials/field-error', { error: errors.emergencyName }) %>
+      </div>
+      <div>
+        <label for="emergencyPhone">Phone</label>
+        <input id="emergencyPhone" name="emergencyPhone" type="tel" value="<%= v('emergencyPhone') %>">
+        <%- include('../partials/field-error', { error: errors.emergencyPhone }) %>
+      </div>
+      <div>
+        <label for="emergencyRelation">Relationship</label>
+        <input id="emergencyRelation" name="emergencyRelation" value="<%= v('emergencyRelation') %>">
+        <%- include('../partials/field-error', { error: errors.emergencyRelation }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Sign-in account</h2>
+    <% if (isEdit && employee.hasLogin) { %>
+      <p>Signs in as <strong><%= employee.loginEmail %></strong>.</p>
+      <p class="muted small">Roles are managed by an administrator.</p>
+    <% } else { %>
+      <label class="row" for="createLogin">
+        <input id="createLogin" name="createLogin" type="checkbox" value="on" style="width: auto;"<%= v('createLogin') === 'on' ? ' checked' : '' %>>
+        <span>Create a sign-in account (uses the work email above)</span>
+      </label>
+      <p class="muted small">The account starts with the Employee role and a temporary password that is shown once after saving. An administrator can add other roles.</p>
+    <% } %>
+  </section>
+
+  <div class="row">
+    <button type="submit" class="btn primary big"><%= isEdit ? 'Save changes' : 'Create employee' %></button>
+    <a class="btn big" href="/employees">Cancel</a>
+  </div>
+</form>

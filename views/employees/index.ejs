@@ -1,0 +1,97 @@
+<%
+  const statusBadge = { active: 'b-ok', onboarding: 'b-info', exiting: 'b-warn', exited: 'b-bad' };
+  const blank = '—';
+%>
+<div class="pagehead">
+  <div>
+    <h1>Employees</h1>
+    <p class="muted"><%= result.total %> <%= result.total === 1 ? 'person' : 'people' %><%= result.access === 'team' ? ' in your team' : '' %></p>
+  </div>
+  <% if (canCreate) { %>
+    <a class="btn primary" href="/employees/new">+ New employee</a>
+  <% } %>
+</div>
+
+<form method="get" action="/employees" class="card mb">
+  <div class="grid g4">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="Name, number or email">
+    </div>
+    <div>
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <option value="">All departments</option>
+        <% departments.forEach((d) => { %>
+          <option value="<%= d._id %>"<%= String(d._id) === filters.department ? ' selected' : '' %>><%= d.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">Any status</option>
+        <% statuses.forEach((s) => { %>
+          <option value="<%= s %>"<%= s === filters.status ? ' selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="row" style="align-items: flex-end;">
+      <button type="submit" class="btn primary">Search</button>
+      <a class="btn" href="/employees">Clear</a>
+    </div>
+  </div>
+</form>
+
+<section class="card">
+  <% if (result.employees.length === 0) { %>
+    <p class="muted">No employees match your search.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Job title</th>
+            <th>Work email</th>
+            <th>Status</th>
+            <% if (canCreate) { %><th></th><% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% result.employees.forEach((e) => { %>
+            <tr>
+              <td><%= e.employeeNo %></td>
+              <td><a href="/employees/<%= e._id %>"><strong><%= e.fullName %></strong></a></td> <%# CHANGED (E-05): name is now a link %>
+              <td><%= e.department ? e.department.name : blank %></td>
+              <td><%= e.jobTitle || blank %></td>
+              <td><%= e.workEmail || blank %></td>
+              <td>
+                <% if (e.status) { %>
+                  <span class="badge <%= statusBadge[e.status] %>"><%= e.status %></span>
+                <% } else { %><%= blank %><% } %>
+              </td>
+              <% if (canCreate) { %>
+                <td><a class="btn" href="/employees/<%= e._id %>/edit">Edit</a></td>
+              <% } %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (result.pages > 1) { %>
+      <div class="row between" style="margin-top: 14px;">
+        <% if (result.page > 1) { %>
+          <a class="btn" href="<%= pageHref(result.page - 1) %>">← Previous</a>
+        <% } else { %><span></span><% } %>
+        <span class="muted small">Page <%= result.page %> of <%= result.pages %></span>
+        <% if (result.page < result.pages) { %>
+          <a class="btn" href="<%= pageHref(result.page + 1) %>">Next →</a>
+        <% } else { %><span></span><% } %>
+      </div>
+    <% } %>
+  <% } %>
+</section>

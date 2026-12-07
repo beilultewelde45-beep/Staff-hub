@@ -1,0 +1,28 @@
+<%
+  const statusBadge = { active: 'b-ok', onboarding: 'b-info', exiting: 'b-warn', exited: 'b-bad' };
+  const base = '/employees/' + profile._id;
+  const tabs = [
+    { key: 'overview', text: 'Overview', href: base },
+    { key: 'job', text: 'Job', href: base + '/job' },
+  ];
+  if (showCompensation) tabs.push({ key: 'compensation', text: 'Compensation', href: base + '/compensation' });
+%>
+<div class="pagehead">
+  <div>
+    <h1><%= profile.fullName %></h1>
+    <p class="muted">
+      <%= profile.employeeNo %>
+      <% if (profile.status) { %> · <span class="badge <%= statusBadge[profile.status] %>"><%= profile.status %></span><% } %>
+    </p>
+  </div>
+  <div class="row">
+    <% if (canEdit) { %><a class="btn" href="<%= base %>/edit">Edit details</a><% } %>
+    <% if (canList) { %><a class="btn" href="/employees">Back to list</a><% } %>
+  </div>
+</div>
+
+<nav class="row mb" aria-label="Profile sections">
+  <% tabs.forEach((t) => { %>
+    <a class="btn<%= t.key === tab ? ' primary' : '' %>" href="<%= t.href %>"<%- t.key === tab ? ' aria-current="page"' : '' %>><%= t.text %></a>
+  <% }) %>
+</nav>

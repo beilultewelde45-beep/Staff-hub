@@ -1,0 +1,33 @@
+<%- include('../partials/employee-header', { profile, tab, showCompensation, canEdit, canList }) %>
+<%
+  // A field that is `undefined` was hidden from this viewer; an empty one is shown as a dash.
+  const has = (value) => value !== undefined;
+  const dash = (value) => (value ? value : '—');
+  const ec = profile.emergencyContact;
+%>
+<section class="card mb">
+  <h2>Contact</h2>
+  <dl class="kv">
+    <dt>Full name</dt><dd><%= profile.fullName %></dd>
+    <% if (profile.otherNames) { %><dt>Other names</dt><dd><%= profile.otherNames %></dd><% } %>
+    <% if (has(profile.workEmail)) { %><dt>Work email</dt><dd><%= dash(profile.workEmail) %></dd><% } %>
+    <% if (has(profile.phone)) { %><dt>Phone</dt><dd><%= dash(profile.phone) %></dd><% } %>
+    <% if (has(profile.personalEmail)) { %><dt>Personal email</dt><dd><%= dash(profile.personalEmail) %></dd><% } %>
+    <% if (has(profile.address)) { %><dt>Address</dt><dd><%= dash(profile.address) %></dd><% } %>
+  </dl>
+</section>
+
+<% if (has(ec)) { %>
+  <section class="card mb">
+    <h2>Emergency contact</h2>
+    <dl class="kv">
+      <dt>Name</dt><dd><%= dash(ec.name) %></dd>
+      <dt>Phone</dt><dd><%= dash(ec.phone) %></dd>
+      <dt>Relationship</dt><dd><%= dash(ec.relation) %></dd>
+    </dl>
+  </section>
+<% } %>
+
+<% if (profile.access !== 'full') { %>
+  <p class="muted small">Some personal details are only visible to HR and the employee.</p>
+<% } %>

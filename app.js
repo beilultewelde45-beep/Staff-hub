@@ -14,6 +14,8 @@ import { locals } from './middleware/locals.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { employeesRouter } from './routes/employees.js'; // <-- NEW (E-04)
+import { employeeProfileRouter } from './routes/employeeProfile.js'; // <-- NEW (E-05)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -68,6 +70,8 @@ export function createApp({ sessionSecret = env.sessionSecret, loginRateLimit = 
   // Everything below requires a signed-in, active user (BR-A1, BR-A7)
   app.use(requireAuth);
   app.use(dashboardRouter);
+  app.use(employeesRouter); // <-- NEW (E-04)
+  app.use(employeeProfileRouter); // <-- NEW (E-05): after employeesRouter so /employees/new is matched first
 
   app.use(notFound);
   app.use(errorHandler);

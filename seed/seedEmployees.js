@@ -6,6 +6,9 @@ import { env, assertRuntimeEnv } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { User } from '../models/User.js';
 import { hashPassword } from '../utils/password.js';
+import { Employee } from '../models/Employee.js';
+import { Department } from '../models/Department.js';
+import { WorkSchedule } from '../models/WorkSchedule.js';
 
 export const DEMO_PASSWORD = 'Passw0rd!';
 
@@ -43,6 +46,63 @@ async function main() {
   console.log(`\nDemo password for all accounts: ${DEMO_PASSWORD}  (change before any real use)`);
   await disconnectDB();
 }
+  export async function seedEmployees() {
+  let schedule = await WorkSchedule.findOne();
+  if (!schedule) {
+    schedule = await WorkSchedule.create({
+      name: 'Standard Weekday',
+      workDays: [1, 2, 3, 4, 5],
+      startTime: '09:00',
+      endTime: '17:00',
+    });
+  }
+
+  let salesDept = await Department.findOne({ name: 'Sales' });
+  if (!salesDept) {
+    salesDept = await Department.create({
+      name: 'Sales',
+      code: 'SALES',
+    });
+  }
+
+  const users = await User.find();
+  const createdOrExisting = [];
+  for (const user of users) {
+    let emp = await Employee.findOne({ user: user._id });
+    const existed = Boolean(emp);
+   if (!emp) {
+      const [firstName, ...rest] = (user.displayName || 'Staff Member').trim().split(/\s+/);
+      const lastName = rest.join(' ') || 'Member';
+      emp = await Employee.create({
+        firstName,
+        lastName,
+        workEmail: user.email,
+        department: salesDept._id,
+        workSchedule: schedule._id,
+        jobTitle: 'Team Member',
+        hireDate: new Date('2026-01-15'),
+        user: user._id,
+        status: 'active',
+      });
+      await User.updateOne({ _id: user._id }, { $set: { employee: emp._id } });
+    }
+    createdOrExisting.push({
+      created: !existed,
+      employeeNo: emp.employeeNo,
+      email: user.email,
+    });
+  const sarahUser = await User.findOne({ email: 'manager@staffhub.test' });
+const graceUser = await User.findOne({ email: 'employee@staffhub.test' });
+if (sarahUser?.employee && graceUser?.employee) {
+  await Employee.updateOne(
+    { _id: graceUser.employee },
+    { $set: { manager: sarahUser.employee } }
+  );
+}
+
+return createdOrExisting;
+}
+
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(async (err) => {
