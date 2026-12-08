@@ -16,7 +16,7 @@ export const NAV = [
       { href: '/leave', text: 'Leave', roles: ['employee'] },
       { href: '/me/payslips', text: 'Payslips', roles: ['employee'] },
       { href: '/me/assets', text: 'My assets', roles: ['employee'] },
-      { href: '/me', text: 'My profile', roles: ['employee'] },
+      { href: '/me', text: 'My profile', roles: ['employee'], ready: true },
     ],
   },
   {

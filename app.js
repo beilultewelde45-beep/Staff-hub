@@ -16,6 +16,7 @@ import { authRouter } from './routes/auth.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { employeesRouter } from './routes/employees.js'; // <-- NEW (E-04)
 import { employeeProfileRouter } from './routes/employeeProfile.js'; // <-- NEW (E-05)
+import { meRouter } from './routes/me.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -72,6 +73,7 @@ export function createApp({ sessionSecret = env.sessionSecret, loginRateLimit = 
   app.use(dashboardRouter);
   app.use(employeesRouter); // <-- NEW (E-04)
   app.use(employeeProfileRouter); // <-- NEW (E-05): after employeesRouter so /employees/new is matched first
+  app.use('/me', meRouter);
 
   app.use(notFound);
   app.use(errorHandler);
