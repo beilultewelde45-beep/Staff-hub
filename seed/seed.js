@@ -6,6 +6,7 @@ import { env, assertRuntimeEnv } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { User } from '../models/User.js';
 import { hashPassword } from '../utils/password.js';
+import { seedEmployees } from './seedEmployees.js';
 
 export const DEMO_PASSWORD = 'Passw0rd!';
 
@@ -38,6 +39,8 @@ async function main() {
   await connectDB(env.mongoUri);
   const results = await seedUsers();
   for (const r of results) console.log(`${r.created ? 'created' : 'updated'}  ${r.email}`);
+  const staff = await seedEmployees();
+  for (const r of staff) console.log(`${r.created ? 'created' : 'exists '}  ${r.employeeNo}  ${r.email}`);
   console.log(`\nDemo password for all accounts: ${DEMO_PASSWORD}  (change before any real use)`);
   await disconnectDB();
 }

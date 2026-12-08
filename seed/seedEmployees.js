@@ -1,113 +1,80 @@
-// Demo accounts, one per role (docs/08-testing-and-demo.md §2). Safe to run repeatedly:
-// existing users are updated in place (roles, name, password, re-activated), never duplicated.
-import { pathToFileURL } from 'node:url';
-import mongoose from 'mongoose';
-import { env, assertRuntimeEnv } from '../config/env.js';
-import { connectDB, disconnectDB } from '../config/db.js';
+// Demo employee records (E-02): one Employee (+ pay details) for each demo account that has the
+// `employee` role. The admin account is a system login, not a member of staff, so it gets none.
+// Safe to run repeatedly: existing employees and pay details are left as they are.
+// Run via `npm run seed` (seed/seed.js calls this after seedUsers).
+//
+// Tests rely on these values (order → SH-0001…SH-0006, Grace's job/phone/pay, Sarah as SH-0003),
+// so change them together with tests/employeeProfile, employeeRoutes and me.
 import { User } from '../models/User.js';
-import { hashPassword } from '../utils/password.js';
 import { Employee } from '../models/Employee.js';
 import { Department } from '../models/Department.js';
 import { WorkSchedule } from '../models/WorkSchedule.js';
+import { Compensation } from '../models/Compensation.js';
 
-export const DEMO_PASSWORD = 'Passw0rd!';
-
-export const DEMO_USERS = [
-  { email: 'admin@staffhub.test', displayName: 'System Admin', roles: ['admin'] },
-  { email: 'hr@staffhub.test', displayName: 'Florence Kato', roles: ['hr', 'employee'] },
-  { email: 'recruiter@staffhub.test', displayName: 'Allan Tumusiime', roles: ['recruiter', 'employee'] },
-  { email: 'manager@staffhub.test', displayName: 'Sarah Achieng', roles: ['manager', 'employee'] },
-  { email: 'payroll@staffhub.test', displayName: 'Daniel Okello', roles: ['payroll', 'employee'] },
-  { email: 'assets@staffhub.test', displayName: 'Joseph Lubega', roles: ['asset', 'employee'] },
-  { email: 'employee@staffhub.test', displayName: 'Grace Namuli', roles: ['employee'] },
+export const DEMO_STAFF = [
+  { email: 'hr@staffhub.test', department: 'Human Resources', jobTitle: 'HR Officer', phone: '+256700000001', basicSalary: 2_500_000, bankAccountNo: '9030001101' },
+  { email: 'recruiter@staffhub.test', department: 'Human Resources', jobTitle: 'Recruiter', phone: '+256700000002', basicSalary: 2_000_000, bankAccountNo: '9030001102' },
+  { email: 'manager@staffhub.test', department: 'Sales', jobTitle: 'Sales Manager', phone: '+256700000003', basicSalary: 3_500_000, bankAccountNo: '9030001103' },
+  { email: 'payroll@staffhub.test', department: 'Finance', jobTitle: 'Payroll Officer', phone: '+256700000004', basicSalary: 2_400_000, bankAccountNo: '9030001104' },
+  { email: 'assets@staffhub.test', department: 'Operations', jobTitle: 'Asset Officer', phone: '+256700000005', basicSalary: 1_900_000, bankAccountNo: '9030001105' },
+  { email: 'employee@staffhub.test', department: 'Sales', jobTitle: 'Sales Executive', phone: '+256700000006', basicSalary: 1_800_000, allowances: [{ name: 'Transport', amount: 150_000 }], bankAccountNo: '9030001106', manager: 'manager@staffhub.test' },
 ];
 
-export async function seedUsers({ password = DEMO_PASSWORD, rounds } = {}) {
-  const passwordHash = await hashPassword(password, rounds);
+async function findOrCreate(Model, filter, values = {}) {
+  return (await Model.findOne(filter)) ?? Model.create({ ...filter, ...values });
+}
+
+export async function seedEmployees() {
+  const schedule = await findOrCreate(WorkSchedule, { name: 'Standard Weekday' }, {
+    workDays: [1, 2, 3, 4, 5],
+    startTime: '09:00',
+    endTime: '17:00',
+  });
+
   const results = [];
-  for (const u of DEMO_USERS) {
-    const res = await User.updateOne(
-      { email: u.email },
-      { $set: { displayName: u.displayName, roles: u.roles, passwordHash, isActive: true } },
-      { upsert: true, runValidators: true },
-    );
-    results.push({ email: u.email, created: res.upsertedCount === 1 });
-  }
-  return results;
-}
+  const employeeByEmail = {};
+  for (const s of DEMO_STAFF) {
+    const user = await User.findOne({ email: s.email });
+    if (!user) continue; // seedUsers must run first
 
-async function main() {
-  assertRuntimeEnv();
-  await connectDB(env.mongoUri);
-  const results = await seedUsers();
-  for (const r of results) console.log(`${r.created ? 'created' : 'updated'}  ${r.email}`);
-  const staff = await seedEmployees(); // <-- NEW (E-02)
-  for (const r of staff) console.log(`${r.created ? 'created' : 'updated'}  ${r.employeeNo}  ${r.email}`); // <-- NEW (E-02)
-  console.log(`\nDemo password for all accounts: ${DEMO_PASSWORD}  (change before any real use)`);
-  await disconnectDB();
-}
-  export async function seedEmployees() {
-  let schedule = await WorkSchedule.findOne();
-  if (!schedule) {
-    schedule = await WorkSchedule.create({
-      name: 'Standard Weekday',
-      workDays: [1, 2, 3, 4, 5],
-      startTime: '09:00',
-      endTime: '17:00',
-    });
-  }
-
-  let salesDept = await Department.findOne({ name: 'Sales' });
-  if (!salesDept) {
-    salesDept = await Department.create({
-      name: 'Sales',
-      code: 'SALES',
-    });
-  }
-
-  const users = await User.find();
-  const createdOrExisting = [];
-  for (const user of users) {
-    let emp = await Employee.findOne({ user: user._id });
+    // The link lives on User.employee (Employee has no `user` field).
+    let emp = user.employee ? await Employee.findById(user.employee) : null;
     const existed = Boolean(emp);
-   if (!emp) {
-      const [firstName, ...rest] = (user.displayName || 'Staff Member').trim().split(/\s+/);
-      const lastName = rest.join(' ') || 'Member';
+    if (!emp) {
+      const department = await findOrCreate(Department, { name: s.department });
+      const [firstName, ...rest] = user.displayName.trim().split(/\s+/);
       emp = await Employee.create({
         firstName,
-        lastName,
+        lastName: rest.join(' ') || 'Member',
         workEmail: user.email,
-        department: salesDept._id,
-        workSchedule: schedule._id,
-        jobTitle: 'Team Member',
+        phone: s.phone,
+        department: department._id,
+        jobTitle: s.jobTitle,
+        schedule: schedule._id,
         hireDate: new Date('2026-01-15'),
-        user: user._id,
         status: 'active',
       });
       await User.updateOne({ _id: user._id }, { $set: { employee: emp._id } });
     }
-    createdOrExisting.push({
-      created: !existed,
-      employeeNo: emp.employeeNo,
-      email: user.email,
-    });
-  const sarahUser = await User.findOne({ email: 'manager@staffhub.test' });
-const graceUser = await User.findOne({ email: 'employee@staffhub.test' });
-if (sarahUser?.employee && graceUser?.employee) {
-  await Employee.updateOne(
-    { _id: graceUser.employee },
-    { $set: { manager: sarahUser.employee } }
-  );
-}
+    if (!(await Compensation.exists({ employee: emp._id }))) {
+      await Compensation.create({
+        employee: emp._id,
+        basicSalary: s.basicSalary,
+        allowances: s.allowances ?? [],
+        bankName: 'Stanbic Bank Uganda',
+        bankAccountNo: s.bankAccountNo,
+      });
+    }
+    employeeByEmail[s.email] = emp;
+    results.push({ created: !existed, employeeNo: emp.employeeNo, email: user.email });
+  }
 
-return createdOrExisting;
-}
+  // Reporting lines (e.g. Grace → Sarah) so manager-scoped screens have a team to show.
+  for (const s of DEMO_STAFF.filter((x) => x.manager)) {
+    const emp = employeeByEmail[s.email];
+    const mgr = employeeByEmail[s.manager];
+    if (emp && mgr && !emp.manager) await Employee.updateOne({ _id: emp._id }, { $set: { manager: mgr._id } });
+  }
 
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch(async (err) => {
-    console.error(err.message);
-    await mongoose.disconnect().catch(() => {});
-    process.exit(1);
-  });
+  return results;
 }

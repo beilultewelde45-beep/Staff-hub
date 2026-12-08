@@ -7,6 +7,7 @@ export function notFound(req, res, next) {
 function safeBack(req) {
   // Only redirect back to our own pages (Referer can be spoofed).
   const ref = req.get('Referer');
+  if (!ref) return '/';
   try {
     const url = new URL(ref, `${req.protocol}://${req.get('host')}`);
     if (url.host === req.get('host')) return url.pathname + url.search;

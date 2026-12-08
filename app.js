@@ -73,7 +73,7 @@ export function createApp({ sessionSecret = env.sessionSecret, loginRateLimit = 
   app.use(dashboardRouter);
   app.use(employeesRouter); // <-- NEW (E-04)
   app.use(employeeProfileRouter); // <-- NEW (E-05): after employeesRouter so /employees/new is matched first
-  app.use('/me', meRouter);
+  app.use(meRouter); // routes inside already start with /me
 
   app.use(notFound);
   app.use(errorHandler);
