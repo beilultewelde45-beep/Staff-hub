@@ -28,7 +28,8 @@
     <dt>Work email</dt><dd><%= profile.workEmail || '—' %></dd>
     <dt>Hire date</dt><dd><%= profile.hireDate ? fmtDate(profile.hireDate) : '—' %></dd>
   </dl>
-  <p class="muted small">These details are managed by HR. To change your legal name, bank details or national ID, you will submit a change request for HR to approve.</p>
+  <p class="muted small">These details are managed by HR. To change your legal name, bank details or national ID, send a change request for HR to approve.</p>
+  <a class="btn" href="/me/change-requests">Request a change</a> <%# CHANGED (E-07) %>
 </section>
 
 <form method="post" action="/me" class="stack" novalidate>
