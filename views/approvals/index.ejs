@@ -1,0 +1,82 @@
+<%
+  const dateRange = (r) => fmtDate(r.startDate + 'T12:00:00+03:00') + (r.endDate !== r.startDate ? ' – ' + fmtDate(r.endDate + 'T12:00:00+03:00') : '');
+%>
+<div class="pagehead">
+  <div>
+    <h1>Approvals</h1>
+    <p class="muted">Everything waiting for your decision. A reason is required to reject.</p>
+  </div>
+</div>
+
+<% if (isHr) { %>
+  <section class="card mb row between wrap">
+    <div>
+      <h2 style="margin: 0;">Profile change requests</h2>
+      <p class="muted small">Legal name, bank details and national ID changes.</p>
+    </div>
+    <a class="btn<%= changeRequestCount ? ' primary' : '' %>" href="/change-requests">Review (<%= changeRequestCount %> pending)</a>
+  </section>
+<% } %>
+
+<section class="card mb">
+  <h2>Leave requests (<%= leave.length %>)</h2>
+  <% if (leave.length === 0) { %>
+    <p class="muted">No leave requests are waiting for you.</p>
+  <% } else { %>
+    <div class="stack">
+      <% leave.forEach((r) => { %>
+        <div class="card" style="padding: 14px;">
+          <div class="row between wrap">
+            <div>
+              <strong><%= r.employeeName %></strong> <span class="muted small"><%= r.employeeNo %></span><br>
+              <%= r.typeName %> · <%= dateRange(r) %> · <strong><%= r.workingDays %> working day<%= r.workingDays === 1 ? '' : 's' %></strong>
+              <% if (r.reason) { %><br><span class="muted small">“<%= r.reason %>”</span><% } %>
+            </div>
+            <div>
+              <span class="badge <%= statusBadges[r.status] %>"><%= statusLabels[r.status] %></span>
+              <% if (r.status === 'pending_manager' && r.needsHr) { %><span class="badge b-info">HR approves after you</span><% } %>
+              <% if (r.status === 'pending_hr' && r.managerDecision) { %><span class="badge b-ok">Manager approved</span><% } %>
+            </div>
+          </div>
+          <div class="row wrap" style="margin-top: 12px; align-items: flex-end;">
+            <form method="post" action="/leave/<%= r._id %>/review">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button type="submit" name="decision" value="approve" class="btn primary">Approve</button>
+            </form>
+            <form method="post" action="/leave/<%= r._id %>/review" class="row" style="align-items: flex-end; flex: 1; min-width: 260px;">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div style="flex: 1;">
+                <label for="reason-<%= r._id %>" class="small">Reason (required to reject)</label>
+                <input id="reason-<%= r._id %>" name="reason" placeholder="e.g. Month-end close, please pick other dates">
+              </div>
+              <button type="submit" name="decision" value="reject" class="btn danger">Reject</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Upcoming approved leave<%= isHr ? '' : ' in your team' %></h2>
+  <% if (upcoming.length === 0) { %>
+    <p class="muted">Nobody is on leave soon.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Days</th></tr></thead>
+        <tbody>
+          <% upcoming.forEach((r) => { %>
+            <tr>
+              <td><a href="/employees/<%= r.employeeId %>"><%= r.employeeName %></a></td>
+              <td><%= r.typeName %></td>
+              <td><%= dateRange(r) %></td>
+              <td class="num"><%= r.workingDays %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

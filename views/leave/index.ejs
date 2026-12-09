@@ -1,0 +1,57 @@
+<div class="pagehead">
+  <div>
+    <h1>Leave</h1>
+    <p class="muted">Your balances for <%= year %> and your requests. Leave is counted in working days.</p>
+  </div>
+  <a class="btn primary" href="/leave/new">+ Request leave</a>
+</div>
+
+<div class="grid g3 mb">
+  <% balances.filter((b) => b.limited).forEach((b) => { %>
+    <section class="card">
+      <p class="muted small"><%= b.name %></p>
+      <p class="stat"><%= b.available %> <span class="muted small" style="font-weight: 400;">of <%= b.allocated %> days left</span></p>
+      <p class="muted small"><%= b.used %> used<%= b.pending ? ` · ${b.pending} waiting for approval` : '' %></p>
+    </section>
+  <% }) %>
+</div>
+
+<section class="card">
+  <h2>My requests</h2>
+  <% if (requests.length === 0) { %>
+    <p class="muted">You have not requested any leave yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Dates</th><th class="num">Days</th><th>Status</th><th>Notes</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% requests.forEach((r) => { %>
+            <tr>
+              <td><%= r.typeName %></td>
+              <td><%= fmtDate(r.startDate + 'T12:00:00+03:00') %><%= r.endDate !== r.startDate ? ' – ' + fmtDate(r.endDate + 'T12:00:00+03:00') : '' %></td>
+              <td class="num"><%= r.workingDays %></td>
+              <td><span class="badge <%= statusBadges[r.status] %>"><%= statusLabels[r.status] %></span></td>
+              <td class="small">
+                <% if (r.reason) { %><div class="muted">You: <%= r.reason %></div><% } %>
+                <% if (r.rejectReason) { %><div>Reason: <strong><%= r.rejectReason %></strong></div><% } %>
+                <% [['Manager', r.managerDecision], ['HR', r.hrDecision]].forEach(([who, d]) => { if (d) { %>
+                  <div class="muted"><%= who %> <%= d.decision %><%= deciders.get(String(d.by)) ? ' (' + deciders.get(String(d.by)) + ')' : '' %></div>
+                <% } }) %>
+              </td>
+              <td>
+                <% if (['pending_manager', 'pending_hr'].includes(r.status)) { %>
+                  <form method="post" action="/leave/<%= r._id %>/cancel">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn danger">Cancel</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

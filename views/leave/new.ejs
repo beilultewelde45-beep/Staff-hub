@@ -1,0 +1,63 @@
+<%
+  const v = (k) => values[k] ?? '';
+  const err = (k) => include('../partials/field-error', { error: errors[k] });
+%>
+<div class="pagehead">
+  <div>
+    <h1>Request leave</h1>
+    <p class="muted">
+      <%= hasManager ? 'Your manager reviews your request.' : 'HR reviews your request.' %>
+      Requests over <%= threshold %> working days, maternity and unpaid leave also need HR approval.
+    </p>
+  </div>
+  <a class="btn" href="/leave">Back to leave</a>
+</div>
+
+<div class="grid g2">
+  <section class="card">
+    <% if (formError) { %><div class="alert bad" role="alert"><%= formError %></div><% } %>
+    <form method="post" action="/leave" class="stack" novalidate data-leave-form>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div>
+        <label for="leaveType">Leave type <span class="req">*</span></label>
+        <select id="leaveType" name="leaveType" required>
+          <option value="">Choose…</option>
+          <% types.forEach((t) => { %>
+            <option value="<%= t._id %>"<%= String(t._id) === v('leaveType') ? ' selected' : '' %>><%= t.name %><%= t.paid ? '' : ' (unpaid)' %></option>
+          <% }) %>
+        </select>
+        <%- err('leaveType') %>
+      </div>
+      <div class="grid g2">
+        <div>
+          <label for="startDate">First day <span class="req">*</span></label>
+          <input id="startDate" name="startDate" type="date" value="<%= v('startDate') %>" min="<%= today %>" required>
+          <%- err('startDate') %>
+        </div>
+        <div>
+          <label for="endDate">Last day <span class="req">*</span></label>
+          <input id="endDate" name="endDate" type="date" value="<%= v('endDate') %>" min="<%= today %>" required>
+          <%- err('endDate') %>
+        </div>
+      </div>
+      <div class="alert info" data-leave-preview hidden aria-live="polite"></div>
+      <div>
+        <label for="reason">Reason (optional)</label>
+        <input id="reason" name="reason" value="<%= v('reason') %>" maxlength="300" placeholder="e.g. Family visit in Mbarara">
+        <%- err('reason') %>
+      </div>
+      <div class="row"><button type="submit" class="btn primary">Send request</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Your balances</h2>
+    <dl class="kv">
+      <% balances.forEach((b) => { %>
+        <dt><%= b.name %></dt>
+        <dd><%= b.limited ? `${b.available} of ${b.allocated} days available` : 'No fixed limit' %><%= b.pending ? ` (${b.pending} waiting)` : '' %></dd>
+      <% }) %>
+    </dl>
+  </section>
+</div>
+<script src="/js/leave.js" defer></script>
