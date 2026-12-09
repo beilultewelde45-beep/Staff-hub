@@ -15,7 +15,7 @@ export const NAV = [
       { href: '/attendance/me', text: 'My attendance', roles: ['employee'], ready: true },
       { href: '/leave', text: 'Leave', roles: ['employee'], ready: true },
       { href: '/me/payslips', text: 'Payslips', roles: ['employee'] },
-      { href: '/me/assets', text: 'My assets', roles: ['employee'] },
+      { href: '/me/assets', text: 'My assets', roles: ['employee'], ready: true },
       { href: '/me', text: 'My profile', roles: ['employee'], ready: true }, // ready: true <-- CHANGED (E-06)
     ],
   },
@@ -41,7 +41,7 @@ export const NAV = [
     items: [
       { href: '/attendance/months', text: 'Attendance months', roles: ['payroll', 'hr'] },
       { href: '/payroll', text: 'Payroll', roles: ['payroll', 'hr'] },
-      { href: '/assets', text: 'Assets', roles: ['asset', 'hr'] },
+      { href: '/assets', text: 'Assets', roles: ['asset', 'hr'], ready: true },
     ],
   },
   {

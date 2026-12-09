@@ -1,0 +1,54 @@
+<div class="pagehead">
+  <div>
+    <h1>Assets</h1>
+    <p class="muted"><%= counts.all %> in the register · <%= counts.assigned %> out · <%= counts.available %> available</p>
+  </div>
+  <% if (canEdit) { %><a class="btn primary" href="/assets/new">+ New asset</a><% } %>
+</div>
+
+<nav class="row wrap mb" aria-label="Filter by status">
+  <a class="btn<%= !filters.status ? ' primary' : '' %>" href="/assets">All (<%= counts.all %>)</a>
+  <% statuses.forEach((s) => { %>
+    <a class="btn<%= filters.status === s ? ' primary' : '' %>" href="/assets?status=<%= s %>"><%= s[0].toUpperCase() + s.slice(1) %> (<%= counts[s] %>)</a>
+  <% }) %>
+</nav>
+
+<form method="get" action="/assets" class="card mb row wrap" style="align-items: flex-end;">
+  <% if (filters.status) { %><input type="hidden" name="status" value="<%= filters.status %>"><% } %>
+  <div style="flex: 1; min-width: 220px;">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="Tag, name or serial number">
+  </div>
+  <button type="submit" class="btn primary">Search</button>
+  <% if (filters.q) { %><a class="btn" href="/assets<%= filters.status ? '?status=' + filters.status : '' %>">Clear</a><% } %>
+</form>
+
+<section class="card">
+  <% if (assets.length === 0) { %>
+    <p class="muted">No assets match.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tag</th><th>Name</th><th>Category</th><th>Serial</th><th>Status</th><th>Held by</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          <% assets.forEach((a) => { const h = a.currentAssignment; %>
+            <tr>
+              <td><a href="/assets/<%= a._id %>"><strong><%= a.tag %></strong></a></td>
+              <td><%= a.name %></td>
+              <td><%= a.category %></td>
+              <td class="small"><%= a.serialNo || '—' %></td>
+              <td><span class="badge <%= badges[a.status] %>"><%= a.status %></span></td>
+              <td>
+                <% if (h && h.employee) { %>
+                  <%= h.employee.firstName %> <%= h.employee.lastName %>
+                  <% if (!h.acknowledgedAt) { %><br><span class="badge b-warn">not acknowledged</span><% } %>
+                <% } else { %>—<% } %>
+              </td>
+              <td class="num"><%= a.value ? fmtUGX(a.value) : '—' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
