@@ -1,0 +1,51 @@
+<%
+  const pct = totals.workingDays ? Math.round(((totals.present + totals.late) / totals.workingDays) * 100) : 0;
+%>
+<div class="pagehead">
+  <div>
+    <h1>My attendance</h1>
+    <p class="muted">Schedule: <%= schedule.name %> · starts <%= schedule.startTime %> · <%= schedule.graceMinutes ?? 0 %> min grace</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="/attendance/me?month=<%= prevMonth %>">← <span class="sr-only">Previous month</span></a>
+    <strong><%= monthLabel %></strong>
+    <% if (nextMonth) { %>
+      <a class="btn" href="/attendance/me?month=<%= nextMonth %>"><span class="sr-only">Next month</span>→</a>
+    <% } else { %>
+      <span class="btn" aria-hidden="true" style="visibility: hidden;">→</span>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid g4 mb">
+  <section class="card"><p class="muted small">Present on time</p><p class="stat"><%= totals.present %></p></section>
+  <section class="card"><p class="muted small">Late</p><p class="stat" style="color: var(--warn);"><%= totals.late %></p><p class="muted small"><%= fmtMinutes(totals.lateMinutes) %> in total</p></section>
+  <section class="card"><p class="muted small">Absent</p><p class="stat" style="color: var(--bad);"><%= totals.absent %></p></section>
+  <section class="card"><p class="muted small">Attendance rate</p><p class="stat"><%= pct %>%</p><p class="muted small"><%= totals.on_leave %> day<%= totals.on_leave === 1 ? '' : 's' %> on leave</p></section>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Status</th><th>Check in</th><th>Check out</th><th class="num">Hours</th></tr>
+      </thead>
+      <tbody>
+        <% days.forEach((d) => { %>
+          <tr<%- d.isToday ? ' style="background: var(--brand-50);"' : (d.weekend ? ' class="muted"' : '') %>>
+            <td><%= d.label %><%= d.isToday ? ' · today' : '' %></td>
+            <td>
+              <% if (labels[d.status]) { %>
+                <span class="badge <%= badges[d.status] || '' %>"><%= labels[d.status] %><%= d.status === 'late' ? ` · ${fmtMinutes(d.lateMinutes)}` : '' %></span>
+              <% } %>
+              <% if (d.holidayName) { %><span class="small muted"><%= d.holidayName %></span><% } %>
+            </td>
+            <td><%= d.checkInAt ? fmtTime(d.checkInAt) : '' %></td>
+            <td><%= d.checkOutAt ? fmtTime(d.checkOutAt) : '' %></td>
+            <td class="num"><%= d.worked %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

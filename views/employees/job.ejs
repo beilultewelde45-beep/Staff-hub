@@ -1,0 +1,33 @@
+<%- include('../partials/employee-header', { profile, tab, showCompensation, canEdit, canList }) %>
+<%
+  const has = (value) => value !== undefined;
+  const dash = (value) => (value ? value : '—');
+  const dayNames = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const sched = profile.schedule;
+  const boss = profile.manager;
+%>
+<section class="card mb">
+  <h2>Job</h2>
+  <dl class="kv">
+    <dt>Department</dt><dd><%= profile.department ? profile.department.name : '—' %></dd>
+    <% if (has(profile.jobTitle)) { %><dt>Job title</dt><dd><%= dash(profile.jobTitle) %></dd><% } %>
+    <% if (has(boss)) { %>
+      <dt>Line manager</dt>
+      <dd><%= boss ? boss.firstName + ' ' + boss.lastName + ' (' + boss.employeeNo + ')' : 'No line manager' %></dd>
+    <% } %>
+    <% if (has(sched)) { %>
+      <dt>Work schedule</dt>
+      <dd>
+        <% if (sched) { %>
+          <%= sched.name %>: <%= sched.workDays.map((d) => dayNames[d]).join(', ') %>, <%= sched.startTime %>–<%= sched.endTime %> (grace <%= sched.graceMinutes %> min)
+        <% } else { %>—<% } %>
+      </dd>
+    <% } %>
+    <% if (has(profile.hireDate)) { %><dt>Hire date</dt><dd><%= profile.hireDate ? fmtDate(profile.hireDate) : '—' %></dd><% } %>
+    <% if (profile.lastWorkingDay) { %><dt>Last working day</dt><dd><%= fmtDate(profile.lastWorkingDay) %></dd><% } %>
+  </dl>
+</section>
+
+<% if (profile.access !== 'full') { %>
+  <p class="muted small">Some details are only visible to HR and the employee.</p>
+<% } %>

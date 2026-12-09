@@ -1,0 +1,48 @@
+<%
+  const v = (k) => values[k] ?? '';
+  const err = (k) => include('../partials/field-error', { error: errors[k] });
+%>
+<div class="pagehead">
+  <div>
+    <h1>New asset</h1>
+    <p class="muted">The tag (AST-0001, …) is assigned automatically.</p>
+  </div>
+  <a class="btn" href="/assets">Back to register</a>
+</div>
+
+<section class="card" style="max-width: 720px;">
+  <% if (formError) { %><div class="alert bad" role="alert"><%= formError %></div><% } %>
+  <form method="post" action="/assets" class="stack" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="grid g2">
+      <div>
+        <label for="name">Name <span class="req">*</span></label>
+        <input id="name" name="name" value="<%= v('name') %>" placeholder="e.g. Dell Latitude 5440" required>
+        <%- err('name') %>
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <% categories.forEach((c) => { %><option<%= c === v('category') ? ' selected' : '' %>><%= c %></option><% }) %>
+        </select>
+        <%- err('category') %>
+      </div>
+      <div>
+        <label for="serialNo">Serial number</label>
+        <input id="serialNo" name="serialNo" value="<%= v('serialNo') %>">
+        <%- err('serialNo') %>
+      </div>
+      <div>
+        <label for="purchaseDate">Purchase date</label>
+        <input id="purchaseDate" name="purchaseDate" type="date" value="<%= v('purchaseDate') %>">
+        <%- err('purchaseDate') %>
+      </div>
+      <div>
+        <label for="value">Value (UGX)</label>
+        <input id="value" name="value" inputmode="numeric" value="<%= v('value') %>" placeholder="3,200,000">
+        <%- err('value') %>
+      </div>
+    </div>
+    <div class="row"><button type="submit" class="btn primary">Add to register</button></div>
+  </form>
+</section>

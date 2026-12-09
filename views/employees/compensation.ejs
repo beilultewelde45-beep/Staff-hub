@@ -1,0 +1,109 @@
+<%- include('../partials/employee-header', { profile, tab, showCompensation, canEdit, canList }) %>
+<%
+  const dash = (value) => (value ? value : '—');
+  const base = '/employees/' + profile._id;
+%>
+<% if (formError) { %>
+  <div class="alert bad" role="alert"><%= formError %></div>
+<% } %>
+
+<% if (!pay) { %>
+  <section class="card mb"><p class="muted">No pay details have been recorded yet.</p></section>
+<% } else { %>
+  <% if (pay.access === 'self') { %>
+    <div class="alert info">Only you, HR and Payroll can see this page.</div>
+  <% } %>
+
+  <section class="card mb">
+    <h2>Pay (monthly)</h2>
+    <dl class="kv">
+      <dt>Basic salary</dt><dd><%= fmtUGX(pay.basicSalary) %></dd>
+      <% pay.allowances.forEach((a) => { %>
+        <dt><%= a.name %></dt><dd><%= fmtUGX(a.amount) %></dd>
+      <% }) %>
+      <dt>Gross pay</dt><dd><strong><%= fmtUGX(pay.gross) %></strong></dd>
+      <dt>Effective from</dt><dd><%= pay.effectiveFrom ? fmtDate(pay.effectiveFrom) : '—' %></dd>
+    </dl>
+  </section>
+
+  <section class="card mb">
+    <h2>Bank and statutory details</h2>
+    <dl class="kv">
+      <dt>Bank</dt><dd><%= dash(pay.bankName) %></dd>
+      <dt>Account number</dt><dd><%= dash(pay.bankAccountNo) %></dd>
+      <dt>National ID (NIN)</dt><dd><%= dash(pay.nationalId) %></dd>
+      <dt>TIN</dt><dd><%= dash(pay.tin) %></dd>
+      <dt>NSSF number</dt><dd><%= dash(pay.nssfNo) %></dd>
+    </dl>
+  </section>
+<% } %>
+
+<% if (pay ? pay.canEdit : canEdit) { %>
+  <form method="post" action="<%= base %>/compensation" class="stack" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="_method" value="PATCH">
+
+    <section class="card">
+      <h2><%= pay ? 'Update pay details' : 'Record pay details' %></h2>
+      <div class="grid g2 stack">
+        <div>
+          <label for="basicSalary">Basic salary (UGX) <span class="req">*</span></label>
+          <input id="basicSalary" name="basicSalary" inputmode="numeric" value="<%= values.basicSalary %>" required>
+        </div>
+        <div>
+          <label for="effectiveFrom">Effective from</label>
+          <input id="effectiveFrom" name="effectiveFrom" type="date" value="<%= values.effectiveFrom %>">
+        </div>
+      </div>
+
+      <h3>Allowances</h3>
+      <div class="grid g2 stack">
+        <% values.allowances.forEach((row, i) => { %>
+          <div>
+            <label for="allowanceName<%= i %>">Allowance <%= i + 1 %> name</label>
+            <input id="allowanceName<%= i %>" name="allowanceName<%= i %>" value="<%= row.name %>" placeholder="e.g. Transport">
+          </div>
+          <div>
+            <label for="allowanceAmount<%= i %>">Amount (UGX)</label>
+            <input id="allowanceAmount<%= i %>" name="allowanceAmount<%= i %>" inputmode="numeric" value="<%= row.amount %>">
+          </div>
+        <% }) %>
+      </div>
+
+      <h3>Bank and statutory details</h3>
+      <div class="grid g2 stack">
+        <div>
+          <label for="bankName">Bank name</label>
+          <input id="bankName" name="bankName" value="<%= values.bankName %>">
+        </div>
+        <div>
+          <label for="bankAccountNo">Account number</label>
+          <input id="bankAccountNo" name="bankAccountNo" value="<%= values.bankAccountNo %>">
+        </div>
+        <div>
+          <label for="nationalId">National ID (NIN)</label>
+          <input id="nationalId" name="nationalId" value="<%= values.nationalId %>">
+        </div>
+        <div>
+          <label for="tin">TIN</label>
+          <input id="tin" name="tin" value="<%= values.tin %>">
+        </div>
+        <div>
+          <label for="nssfNo">NSSF number</label>
+          <input id="nssfNo" name="nssfNo" value="<%= values.nssfNo %>">
+        </div>
+      </div>
+
+      <h3>Reason</h3>
+      <label for="reason">
+        <% if (pay) { %>Reason for the change <span class="req">*</span><% } else { %>Reason (optional for the first record)<% } %>
+      </label>
+      <input id="reason" name="reason" value="<%= values.reason %>" placeholder="e.g. Annual salary review">
+      <p class="muted small">Every change is saved to the audit log with this reason.</p>
+    </section>
+
+    <div class="row">
+      <button type="submit" class="btn primary big">Save pay details</button>
+    </div>
+  </form>
+<% } %>

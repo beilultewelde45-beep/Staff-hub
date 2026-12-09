@@ -1,0 +1,83 @@
+<%
+  const v = (key) => (values[key] ?? '');
+  const boss = profile.manager;
+  const base = '/employees/' + profile._id;
+%>
+<div class="pagehead">
+  <div>
+    <h1>My profile</h1>
+    <p class="muted"><%= profile.fullName %> · <%= profile.employeeNo %></p>
+  </div>
+  <div class="row">
+    <a class="btn" href="<%= base %>/job">Job details</a>
+    <a class="btn" href="<%= base %>/compensation">My compensation</a>
+  </div>
+</div>
+
+<% if (formError) { %>
+  <div class="alert bad" role="alert"><%= formError %></div>
+<% } %>
+
+<section class="card mb">
+  <h2>Your details</h2>
+  <dl class="kv">
+    <dt>Name</dt><dd><%= profile.fullName %></dd>
+    <dt>Department</dt><dd><%= profile.department ? profile.department.name : '—' %></dd>
+    <dt>Job title</dt><dd><%= profile.jobTitle || '—' %></dd>
+    <dt>Line manager</dt><dd><%= boss ? boss.firstName + ' ' + boss.lastName : '—' %></dd>
+    <dt>Work email</dt><dd><%= profile.workEmail || '—' %></dd>
+    <dt>Hire date</dt><dd><%= profile.hireDate ? fmtDate(profile.hireDate) : '—' %></dd>
+  </dl>
+  <p class="muted small">These details are managed by HR. To change your legal name, bank details or national ID, send a change request for HR to approve.</p>
+  <a class="btn" href="/me/change-requests">Request a change</a> <%# CHANGED (E-07) %>
+</section>
+
+<form method="post" action="/me" class="stack" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="_method" value="PATCH">
+
+  <section class="card">
+    <h2>Contact details</h2>
+    <p class="muted small">You can update these yourself.</p>
+    <div class="grid g2 stack">
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="<%= v('phone') %>" placeholder="+256 700 000 000">
+        <%- include('../partials/field-error', { error: errors.phone }) %>
+      </div>
+      <div>
+        <label for="personalEmail">Personal email</label>
+        <input id="personalEmail" name="personalEmail" type="email" value="<%= v('personalEmail') %>">
+        <%- include('../partials/field-error', { error: errors.personalEmail }) %>
+      </div>
+      <div>
+        <label for="address">Address</label>
+        <input id="address" name="address" value="<%= v('address') %>">
+        <%- include('../partials/field-error', { error: errors.address }) %>
+      </div>
+    </div>
+
+    <h3>Emergency contact</h3>
+    <div class="grid g3 stack">
+      <div>
+        <label for="emergencyName">Name</label>
+        <input id="emergencyName" name="emergencyName" value="<%= v('emergencyName') %>">
+        <%- include('../partials/field-error', { error: errors.emergencyName }) %>
+      </div>
+      <div>
+        <label for="emergencyPhone">Phone</label>
+        <input id="emergencyPhone" name="emergencyPhone" type="tel" value="<%= v('emergencyPhone') %>">
+        <%- include('../partials/field-error', { error: errors.emergencyPhone }) %>
+      </div>
+      <div>
+        <label for="emergencyRelation">Relationship</label>
+        <input id="emergencyRelation" name="emergencyRelation" value="<%= v('emergencyRelation') %>">
+        <%- include('../partials/field-error', { error: errors.emergencyRelation }) %>
+      </div>
+    </div>
+  </section>
+
+  <div class="row">
+    <button type="submit" class="btn primary big">Save my details</button>
+  </div>
+</form>

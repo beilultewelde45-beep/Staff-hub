@@ -1,0 +1,90 @@
+<%
+  const hour = now.hour();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const firstName = currentUser.displayName.split(' ')[0];
+  const w = widgets;
+  const tile = (label, value, href, tone) => ({ label, value, href, tone });
+  const tiles = [];
+  if (w.approvals) tiles.push(tile('Leave waiting for you', w.approvals.leave, '/approvals', w.approvals.leave ? 'warn' : ''));
+  if (w.org && currentUser.roles.includes('hr')) tiles.push(tile('Change requests', w.org.changeRequests, '/change-requests', w.org.changeRequests ? 'warn' : ''));
+  if (w.team) tiles.push(tile('My team in today', `${w.team.present + w.team.late} / ${w.team.size}`, '/attendance/team', ''));
+  if (w.org) tiles.push(tile('Headcount', w.org.headcount, currentUser.roles.some((r) => ['hr', 'payroll'].includes(r)) ? '/employees' : null, ''));
+  if (w.assets) tiles.push(tile('Assets out', w.assets.out, '/assets?status=assigned', ''));
+  if (w.assets && currentUser.roles.includes('asset')) tiles.push(tile('Not acknowledged', w.assets.unacknowledged, '/assets?status=assigned', w.assets.unacknowledged ? 'warn' : ''));
+  if (w.admin) tiles.push(tile('Active accounts', `${w.admin.active} / ${w.admin.users}`, null, ''));
+  if (w.me && w.me.annual) tiles.push(tile('Annual leave left', `${w.me.annual.available} days`, '/leave', ''));
+  if (w.me && w.me.toAcknowledge) tiles.push(tile('Assets to acknowledge', w.me.toAcknowledge, '/me/assets', 'warn'));
+%>
+<div class="pagehead">
+  <div>
+    <h1><%= greeting %>, <%= firstName %></h1>
+    <p class="muted"><%= now.format('dddd DD MMMM YYYY') %> · <%= now.format('HH:mm') %> EAT</p>
+  </div>
+  <div class="row wrap">
+    <% currentUser.roles.forEach((r) => { %><span class="badge b-brand"><%= roleLabels[r] %></span><% }) %>
+  </div>
+</div>
+
+<% if (tiles.length) { %>
+  <div class="grid g4 mb">
+    <% tiles.forEach((t) => { %>
+      <section class="card">
+        <p class="muted small"><%= t.label %></p>
+        <p class="stat"<%- t.tone === 'warn' ? ' style="color: var(--warn);"' : '' %>><%= t.value %></p>
+        <% if (t.href) { %><a class="small" href="<%= t.href %>">Open →</a><% } %>
+      </section>
+    <% }) %>
+  </div>
+<% } %>
+
+<div class="grid g2">
+  <% if (attendance) { %><%- include('../partials/attendance-widget') %><% } %>
+
+  <% if (w.team) { %>
+    <section class="card">
+      <div class="row between"><h2 style="margin: 0;">My team today</h2><a class="small" href="/attendance/team">Details →</a></div>
+      <p class="muted small" style="margin: 2px 0 14px;"><%= w.team.size %> people report to you</p>
+      <div class="row wrap">
+        <span class="badge b-ok">Present: <%= w.team.present %></span>
+        <span class="badge b-warn">Late: <%= w.team.late %></span>
+        <span class="badge b-info">On leave: <%= w.team.on_leave %></span>
+        <span class="badge">Not in: <%= w.team.notIn %></span>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (w.org) { %>
+    <section class="card">
+      <h2>Organisation today</h2>
+      <dl class="kv">
+        <dt>Headcount</dt><dd><%= w.org.headcount %> current employees</dd>
+        <dt>In today</dt><dd><%= w.org.today.present + w.org.today.late %> (<%= w.org.today.late %> late)</dd>
+        <dt>On leave</dt><dd><%= w.org.today.on_leave %></dd>
+        <% if (w.org.onboarding || w.org.exiting) { %><dt>Moving</dt><dd><%= w.org.onboarding %> onboarding · <%= w.org.exiting %> leaving</dd><% } %>
+      </dl>
+    </section>
+  <% } %>
+
+  <% if (w.me) { %>
+    <section class="card">
+      <h2>My requests</h2>
+      <dl class="kv">
+        <dt>Leave waiting</dt><dd><a href="/leave"><%= w.me.myPending %> request<%= w.me.myPending === 1 ? '' : 's' %></a></dd>
+        <% if (w.me.annual) { %><dt>Annual leave</dt><dd><%= w.me.annual.available %> of <%= w.me.annual.allocated %> days left</dd><% } %>
+        <dt>Assets</dt><dd><a href="/me/assets"><%= w.me.toAcknowledge ? `${w.me.toAcknowledge} to acknowledge` : 'all acknowledged' %></a></dd>
+      </dl>
+      <div class="row wrap" style="margin-top: 14px;">
+        <a class="btn primary" href="/leave/new">Request leave</a>
+        <a class="btn" href="/me">My profile</a>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (!w.me && !w.team && !w.org && !w.assets) { %>
+    <section class="card">
+      <h2>Your access</h2>
+      <p class="muted">Your menu shows the areas your role can use. Items marked “soon” arrive in later releases.</p>
+      <% if (w.admin) { %><p class="small" style="margin-top: 10px;"><%= w.admin.inactive %> deactivated account<%= w.admin.inactive === 1 ? '' : 's' %>.</p><% } %>
+    </section>
+  <% } %>
+</div>
