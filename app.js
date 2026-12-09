@@ -19,6 +19,7 @@ import { employeeProfileRouter } from './routes/employeeProfile.js'; // <-- NEW 
 import { meRouter } from './routes/me.js'; // <-- NEW (E-06)
 import { changeRequestsRouter } from './routes/changeRequests.js'; // <-- NEW (E-07)
 import { attendanceRouter } from './routes/attendance.js'; // <-- NEW (E3)
+import { leaveRouter } from './routes/leave.js'; // <-- NEW (E4)
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -78,6 +79,7 @@ export function createApp({ sessionSecret = env.sessionSecret, loginRateLimit = 
   app.use(meRouter); // <-- NEW (E-06)
   app.use(changeRequestsRouter); // <-- NEW (E-07)
   app.use(attendanceRouter); // <-- NEW (E3)
+  app.use(leaveRouter); // <-- NEW (E4)
 
   app.use(notFound);
   app.use(errorHandler);

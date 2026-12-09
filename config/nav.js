@@ -6,14 +6,14 @@ export const NAV = [
     label: 'Overview',
     items: [
       { href: '/', text: 'Dashboard', roles: ['*'], ready: true },
-      { href: '/approvals', text: 'Approvals', roles: ['manager', 'hr'] },
+      { href: '/approvals', text: 'Approvals', roles: ['manager', 'hr'], ready: true },
     ],
   },
   {
     label: 'Me',
     items: [
       { href: '/attendance/me', text: 'My attendance', roles: ['employee'], ready: true },
-      { href: '/leave', text: 'Leave', roles: ['employee'] },
+      { href: '/leave', text: 'Leave', roles: ['employee'], ready: true },
       { href: '/me/payslips', text: 'Payslips', roles: ['employee'] },
       { href: '/me/assets', text: 'My assets', roles: ['employee'] },
       { href: '/me', text: 'My profile', roles: ['employee'], ready: true }, // ready: true <-- CHANGED (E-06)
