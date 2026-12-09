@@ -1,0 +1,72 @@
+<%
+  const statusBadge = { pending: 'b-warn', approved: 'b-ok', rejected: 'b-bad' };
+  const tabs = [
+    { key: 'pending', text: 'Pending' },
+    { key: 'approved', text: 'Approved' },
+    { key: 'rejected', text: 'Rejected' },
+    { key: 'all', text: 'All' },
+  ];
+%>
+<div class="pagehead">
+  <div>
+    <h1>Change requests</h1>
+    <p class="muted">Employees ask for changes to their legal name, bank details or national ID. Nothing changes until you approve.</p>
+  </div>
+</div>
+
+<nav class="row mb" aria-label="Filter by status">
+  <% tabs.forEach((t) => { %>
+    <a class="btn<%= t.key === status ? ' primary' : '' %>" href="/change-requests?status=<%= t.key %>"<%- t.key === status ? ' aria-current="page"' : '' %>><%= t.text %> (<%= counts[t.key] %>)</a>
+  <% }) %>
+</nav>
+
+<% if (requests.length === 0) { %>
+  <section class="card">
+    <p class="muted"><%= status === 'pending' ? 'No requests are waiting for review.' : 'No requests to show.' %></p>
+  </section>
+<% } %>
+
+<% requests.forEach((r) => { %>
+  <section class="card mb">
+    <div class="row between">
+      <div>
+        <h2 style="margin: 0;"><%= r.fieldLabel %></h2>
+        <p class="muted small" style="margin: 2px 0 0;">
+          <strong><%= r.employeeName %></strong> · <%= r.employeeNo %> · sent <%= fmtDateTime(r.createdAt) %>
+        </p>
+      </div>
+      <span class="badge <%= statusBadge[r.status] %>"><%= r.status %></span>
+    </div>
+
+    <dl class="kv" style="margin-top: 12px;">
+      <dt>Current</dt><dd><%= r.currentText %></dd>
+      <dt>Requested</dt><dd><strong><%= r.requestedText %></strong></dd>
+      <% if (r.requestNote) { %><dt>Employee's note</dt><dd><%= r.requestNote %></dd><% } %>
+      <% if (r.status !== 'pending') { %>
+        <dt>Reviewed</dt><dd><%= r.reviewerName || '—' %><%= r.reviewedAt ? ' · ' + fmtDateTime(r.reviewedAt) : '' %></dd>
+        <% if (r.reason) { %><dt>Reason</dt><dd><%= r.reason %></dd><% } %>
+      <% } %>
+    </dl>
+
+    <% if (r.status === 'pending') { %>
+      <% if (r.isMine) { %>
+        <p class="muted" style="margin-top: 12px;">This is your own request. Another HR colleague must review it.</p>
+      <% } else { %>
+        <div class="row" style="margin-top: 12px; align-items: flex-end; flex-wrap: wrap;">
+          <form method="post" action="/change-requests/<%= r._id %>/review">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" name="decision" value="approve" class="btn primary">Approve</button>
+          </form>
+          <form method="post" action="/change-requests/<%= r._id %>/review" class="row" style="align-items: flex-end; flex: 1; min-width: 260px;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div style="flex: 1;">
+              <label for="reason-<%= r._id %>">Reason (required to reject)</label>
+              <input id="reason-<%= r._id %>" name="reason" placeholder="e.g. Please bring your marriage certificate">
+            </div>
+            <button type="submit" name="decision" value="reject" class="btn danger">Reject</button>
+          </form>
+        </div>
+      <% } %>
+    <% } %>
+  </section>
+<% }) %>

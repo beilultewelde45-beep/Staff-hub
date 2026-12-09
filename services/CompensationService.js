@@ -136,16 +136,17 @@ function comparable(key, value) {
  * Create or change pay details (HR only).
  * Changing an existing record needs a reason (BR-G3). The change and its audit entry are saved
  * together in one transaction, so there is never a change without a record of it (BR-G4).
+ * Pass `session` to join a transaction that the caller already started.
  * @returns {{changed: boolean, changedFields?: string[], compensation: object}}
  */
-export async function update(viewer, employeeId, changes, { reason = '' } = {}) {
+export async function update(viewer, employeeId, changes, { reason = '', session: outerSession } = {}) { // <-- CHANGED (E-07)
   if (!hasAnyRole(viewer, ['hr'])) throw new ForbiddenError();
   await assertEmployeeExists(employeeId);
 
   const patch = cleanChanges(changes);
   const cleanReason = String(reason ?? '').trim();
 
-  return mongoose.connection.transaction(async (session) => {
+  const work = async (session) => { // <-- CHANGED (E-07)
     let doc = await Compensation.findOne({ employee: employeeId }).session(session);
     const isNew = !doc;
     if (isNew) {
@@ -173,7 +174,9 @@ export async function update(viewer, employeeId, changes, { reason = '' } = {}) 
       session,
     });
     return { changed: true, changedFields, compensation: after };
-  });
+  };
+  // Inside someone else's transaction (e.g. approving a change request)? Join it. Otherwise start our own. <-- CHANGED (E-07)
+  return outerSession ? work(outerSession) : mongoose.connection.transaction(work);
 }
 
 export const compensationService = { getFor, update, canViewCompensation, cleanChanges };

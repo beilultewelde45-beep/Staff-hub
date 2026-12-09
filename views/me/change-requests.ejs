@@ -1,0 +1,135 @@
+<%
+  const v = (key) => (values[key] ?? '');
+  const statusBadge = { pending: 'b-warn', approved: 'b-ok', rejected: 'b-bad' };
+  const isPending = (field) => pendingFields.includes(field);
+  const showError = (field) => formError && openField === field;
+%>
+<div class="pagehead">
+  <div>
+    <h1>Request a change</h1>
+    <p class="muted"><%= profile.fullName %> · <%= profile.employeeNo %></p>
+  </div>
+  <a class="btn" href="/me">Back to my profile</a>
+</div>
+
+<p class="muted">Your legal name, bank details and national ID can only be changed by HR. Send a request here. <strong>Nothing changes until HR approves it.</strong></p>
+
+<section class="card mb">
+  <h2>Legal name</h2>
+  <% if (isPending('legalName')) { %>
+    <p class="muted">You already have a pending request for this. Wait for HR to review it.</p>
+  <% } else { %>
+    <% if (showError('legalName')) { %><div class="alert bad" role="alert"><%= formError %></div><% } %>
+    <form method="post" action="/me/change-requests" class="stack" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="field" value="legalName">
+      <div class="grid g3 stack">
+        <div>
+          <label for="firstName">First name <span class="req">*</span></label>
+          <input id="firstName" name="firstName" value="<%= v('firstName') %>" required>
+          <% if (openField === 'legalName') { %><%- include('../partials/field-error', { error: errors.firstName }) %><% } %>
+        </div>
+        <div>
+          <label for="otherNames">Other names</label>
+          <input id="otherNames" name="otherNames" value="<%= v('otherNames') %>">
+          <% if (openField === 'legalName') { %><%- include('../partials/field-error', { error: errors.otherNames }) %><% } %>
+        </div>
+        <div>
+          <label for="lastName">Last name <span class="req">*</span></label>
+          <input id="lastName" name="lastName" value="<%= v('lastName') %>" required>
+          <% if (openField === 'legalName') { %><%- include('../partials/field-error', { error: errors.lastName }) %><% } %>
+        </div>
+      </div>
+      <div>
+        <label for="note-legalName">Why? (optional, helps HR decide)</label>
+        <input id="note-legalName" name="requestNote" value="<%= openField === 'legalName' ? v('requestNote') : '' %>" placeholder="e.g. Name change after marriage">
+        <% if (openField === 'legalName') { %><%- include('../partials/field-error', { error: errors.requestNote }) %><% } %>
+      </div>
+      <div class="row"><button type="submit" class="btn primary">Send request to HR</button></div>
+    </form>
+  <% } %>
+</section>
+
+<section class="card mb">
+  <h2>Bank details</h2>
+  <% if (isPending('bankDetails')) { %>
+    <p class="muted">You already have a pending request for this. Wait for HR to review it.</p>
+  <% } else { %>
+    <% if (showError('bankDetails')) { %><div class="alert bad" role="alert"><%= formError %></div><% } %>
+    <form method="post" action="/me/change-requests" class="stack" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="field" value="bankDetails">
+      <div class="grid g2 stack">
+        <div>
+          <label for="bankName">Bank name <span class="req">*</span></label>
+          <input id="bankName" name="bankName" value="<%= openField === 'bankDetails' ? v('bankName') : '' %>" required>
+          <% if (openField === 'bankDetails') { %><%- include('../partials/field-error', { error: errors.bankName }) %><% } %>
+        </div>
+        <div>
+          <label for="bankAccountNo">Account number <span class="req">*</span></label>
+          <input id="bankAccountNo" name="bankAccountNo" value="<%= openField === 'bankDetails' ? v('bankAccountNo') : '' %>" required>
+          <% if (openField === 'bankDetails') { %><%- include('../partials/field-error', { error: errors.bankAccountNo }) %><% } %>
+        </div>
+      </div>
+      <div>
+        <label for="note-bankDetails">Why? (optional)</label>
+        <input id="note-bankDetails" name="requestNote" value="<%= openField === 'bankDetails' ? v('requestNote') : '' %>" placeholder="e.g. I changed banks">
+        <% if (openField === 'bankDetails') { %><%- include('../partials/field-error', { error: errors.requestNote }) %><% } %>
+      </div>
+      <div class="row"><button type="submit" class="btn primary">Send request to HR</button></div>
+    </form>
+  <% } %>
+</section>
+
+<section class="card mb">
+  <h2>National ID (NIN)</h2>
+  <% if (isPending('nationalId')) { %>
+    <p class="muted">You already have a pending request for this. Wait for HR to review it.</p>
+  <% } else { %>
+    <% if (showError('nationalId')) { %><div class="alert bad" role="alert"><%= formError %></div><% } %>
+    <form method="post" action="/me/change-requests" class="stack" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="field" value="nationalId">
+      <div>
+        <label for="nationalId">National ID number <span class="req">*</span></label>
+        <input id="nationalId" name="nationalId" value="<%= openField === 'nationalId' ? v('nationalId') : '' %>" required>
+        <% if (openField === 'nationalId') { %><%- include('../partials/field-error', { error: errors.nationalId }) %><% } %>
+      </div>
+      <div>
+        <label for="note-nationalId">Why? (optional)</label>
+        <input id="note-nationalId" name="requestNote" value="<%= openField === 'nationalId' ? v('requestNote') : '' %>" placeholder="e.g. Corrected a typo">
+        <% if (openField === 'nationalId') { %><%- include('../partials/field-error', { error: errors.requestNote }) %><% } %>
+      </div>
+      <div class="row"><button type="submit" class="btn primary">Send request to HR</button></div>
+    </form>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>My requests</h2>
+  <% if (requests.length === 0) { %>
+    <p class="muted">You have not sent any requests yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Sent</th><th>Change</th><th>Requested</th><th>Status</th><th>HR comment</th></tr>
+        </thead>
+        <tbody>
+          <% requests.forEach((r) => { %>
+            <tr>
+              <td><%= fmtDateTime(r.createdAt) %></td>
+              <td><%= r.fieldLabel %></td>
+              <td><%= r.requestedText %></td>
+              <td><span class="badge <%= statusBadge[r.status] %>"><%= r.status %></span></td>
+              <td>
+                <% if (r.reason) { %><%= r.reason %><% } else { %>—<% } %>
+                <% if (r.reviewerName) { %><div class="muted small">by <%= r.reviewerName %>, <%= fmtDateTime(r.reviewedAt) %></div><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

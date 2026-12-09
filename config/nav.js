@@ -16,13 +16,14 @@ export const NAV = [
       { href: '/leave', text: 'Leave', roles: ['employee'] },
       { href: '/me/payslips', text: 'Payslips', roles: ['employee'] },
       { href: '/me/assets', text: 'My assets', roles: ['employee'] },
-      { href: '/me', text: 'My profile', roles: ['employee'], ready: true },
+      { href: '/me', text: 'My profile', roles: ['employee'], ready: true }, // ready: true <-- CHANGED (E-06)
     ],
   },
   {
     label: 'People',
     items: [
       { href: '/employees', text: 'Employees', roles: ['hr', 'manager', 'payroll'], ready: true }, // ready: true <-- CHANGED (E-04)
+      { href: '/change-requests', text: 'Change requests', roles: ['hr'], ready: true }, // <-- NEW (E-07)
       { href: '/attendance/team', text: 'Team attendance', roles: ['manager'] },
       { href: '/onboarding', text: 'Onboarding', roles: ['hr', 'manager', 'asset'] },
       { href: '/exits', text: 'Offboarding', roles: ['hr', 'asset', 'payroll'] },
