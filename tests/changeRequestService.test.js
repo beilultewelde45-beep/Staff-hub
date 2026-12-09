@@ -72,8 +72,8 @@ describe('submit', () => {
   });
 
   test('missing or bad input is refused field by field and nothing is saved (T-G1)', async () => {
-    await assert.rejects(() => submit(graceV, { field: 'legalName', firstName: '', lastName: '' }), (e) => e.details.firstName && e.details.lastName);
-    await assert.rejects(() => submit(graceV, bank({ bankName: '', bankAccountNo: '12' })), (e) => e.details.bankName && e.details.bankAccountNo);
+    await assert.rejects(() => submit(graceV, { field: 'legalName', firstName: '', lastName: '' }), (e) => Boolean(e.details.firstName && e.details.lastName));
+    await assert.rejects(() => submit(graceV, bank({ bankName: '', bankAccountNo: '12' })), (e) => Boolean(e.details.bankName && e.details.bankAccountNo));
     await assert.rejects(() => submit(graceV, nin({ nationalId: '12-34' })), (e) => Boolean(e.details.nationalId));
     await assert.rejects(() => submit(graceV, { field: 'basicSalary', basicSalary: '9999999' }), (e) => Boolean(e.details.field));
     assert.equal(await ProfileChangeRequest.countDocuments(), 0);
