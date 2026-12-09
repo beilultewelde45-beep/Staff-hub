@@ -23,7 +23,7 @@
     <dl class="kv mb">
       <dt>Status</dt>
       <dd>
-        <span class="badge <%= attendanceBadges[r.status] || '' %>"><%= attendanceLabels[r.status] %><%= r.status === 'late' ? ` · ${r.lateMinutes} min` : '' %></span>
+        <span class="badge <%= attendanceBadges[r.status] || '' %>"><%= attendanceLabels[r.status] %><%= r.status === 'late' ? ` · ${fmtMinutes(r.lateMinutes)}` : '' %></span>
       </dd>
       <% if (r.checkInAt) { %><dt>Checked in</dt><dd><%= fmtTime(r.checkInAt) %> EAT</dd><% } %>
       <% if (r.checkOutAt) { %><dt>Checked out</dt><dd><%= fmtTime(r.checkOutAt) %> EAT</dd><% } %>

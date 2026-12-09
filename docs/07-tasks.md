@@ -36,37 +36,37 @@ Estimates in hours. Rule IDs (BR-…) link to [04-business-rules.md](04-business
 
 ## E2 — Employees & privacy (Day 2)
 
-- [ ] **E-01** · Models: Department, WorkSchedule, Employee (auto `employeeNo`), Compensation · 1 · F-*
-- [ ] **E-02** · `employeeService` with per-role projections + team scoping · 1 · E-01 · BR-A3, BR-A4
-- [ ] **E-03** · `compensationService.getFor/update` (hr, payroll, self only) + audit · 0.75 · E-01 · BR-A5
-- [ ] **E-04** · HR: employee list (search/filter), create, edit (+ create linked User) · 1.5 · E-02
-- [ ] **E-05** · Profile page with tabs; Compensation tab rendered only if allowed · 1 · E-03
+- [x] **E-01** · Models: Department, WorkSchedule, Employee (auto `employeeNo`), Compensation · 1 · F-*
+- [x] **E-02** · `employeeService` with per-role projections + team scoping · 1 · E-01 · BR-A3, BR-A4
+- [x] **E-03** · `compensationService.getFor/update` (hr, payroll, self only) + audit · 0.75 · E-01 · BR-A5
+- [x] **E-04** · HR: employee list (search/filter), create, edit (+ create linked User) · 1.5 · E-02
+- [x] **E-05** · Profile page with tabs; Compensation tab rendered only if allowed · 1 · E-03
   **AC:** manager hitting `/employees/:id/compensation` gets 403; employee sees own salary.
-- [ ] **E-06** · `/me`: edit permitted contact fields only (whitelist) · 0.5 · E-02
-- [ ] **E-07** · ProfileChangeRequest: submit (employee) → review (HR, reason on reject) → apply + audit · 1 · E-06 · BR-G3
+- [x] **E-06** · `/me`: edit permitted contact fields only (whitelist) · 0.5 · E-02
+- [x] **E-07** · ProfileChangeRequest: submit (employee) → review (HR, reason on reject) → apply + audit · 1 · E-06 · BR-G3
 - [ ] **E-08** · Admin users page: create user, assign roles, deactivate (audit) · 0.5 · F-05
 
 ## E3 — Attendance (Day 3)
 
-- [ ] **A-01** · Holiday model + seed Uganda 2026 holidays; `workdayService.isWorkingDay`, `countWorkingDays` + tests · 1 · E-01 · BR-L9
-- [ ] **A-02** · Attendance model, unique `{employee, workDate}` · 0.25 · E-01 · BR-L1
-- [ ] **A-03** · `checkIn` (working day check, late calc) / `checkOut` (after check-in) + tests · 1.25 · A-01, A-02 · BR-L1–L4
+- [x] **A-01** · Holiday model + seed Uganda 2026 holidays; `workdayService.isWorkingDay`, `countWorkingDays` + tests · 1 · E-01 · BR-L9
+- [x] **A-02** · Attendance model, unique `{employee, workDate}` · 0.25 · E-01 · BR-L1
+- [x] **A-03** · `checkIn` (working day check, late calc) / `checkOut` (after check-in) + tests · 1.25 · A-01, A-02 · BR-L1–L4
   **AC:** second check-in same day → "Already checked in at 08:07"; checkout without check-in → error.
-- [ ] **A-04** · Dashboard check-in widget (status, time, late badge) · 0.75 · A-03
-- [ ] **A-05** · My attendance (month table) + team attendance (manager, by date) · 1 · A-03
+- [x] **A-04** · Dashboard check-in widget (status, time, late badge) · 0.75 · A-03
+- [x] **A-05** · My attendance (month table) + team attendance (manager, by date) · 1 · A-03
 - [ ] **A-06** · Corrections: request (reason required) → manager review → updates record (`source: correction`) + audit; blocked if month locked · 1.25 · A-05 · BR-L6
 - [ ] **A-07** · Unified `/approvals` inbox skeleton (corrections first; other types plug in later) · 0.5 · A-06
 
 ## E4 — Leave (Day 4)
 
-- [ ] **L-01** · LeaveType, LeaveBalance, LeaveRequest models + seed types; create balances for existing employees · 0.75 · E-01
-- [ ] **L-02** · `leaveService.preview` + `GET /leave/preview` (JSON working days + available balance) · 0.5 · A-01, L-01 · BR-L9
-- [ ] **L-03** · `submit`: validate dates, compute days, overlap check, balance check, `pending += days`, set `needsHr` · 1.25 · L-02 · BR-L7, BR-L8
-- [ ] **L-04** · Leave request form with live preview + my requests/balances page + cancel (release pending) · 1 · L-03
-- [ ] **L-05** · `review`: manager stage (own team, not self) → HR stage when needed; reason on reject; audit · 1.25 · L-03 · BR-L10, BR-G2, BR-G3
-- [ ] **L-06** · On final approval: pending→used, upsert `on_leave` attendance for each working day · 0.75 · L-05 · BR-L11
+- [x] **L-01** · LeaveType, LeaveBalance, LeaveRequest models + seed types; create balances for existing employees · 0.75 · E-01
+- [x] **L-02** · `leaveService.preview` + `GET /leave/preview` (JSON working days + available balance) · 0.5 · A-01, L-01 · BR-L9
+- [x] **L-03** · `submit`: validate dates, compute days, overlap check, balance check, `pending += days`, set `needsHr` · 1.25 · L-02 · BR-L7, BR-L8
+- [x] **L-04** · Leave request form with live preview + my requests/balances page + cancel (release pending) · 1 · L-03
+- [x] **L-05** · `review`: manager stage (own team, not self) → HR stage when needed; reason on reject; audit · 1.25 · L-03 · BR-L10, BR-G2, BR-G3
+- [x] **L-06** · On final approval: pending→used, upsert `on_leave` attendance for each working day · 0.75 · L-05 · BR-L11
 - [ ] **L-07** · `markAbsences(date)` job (idempotent) + cron + admin trigger + tests · 1 · L-06, A-03 · BR-L5
-- [ ] **L-08** · Leave items in `/approvals`; leave calendar (simple list by date) · 0.5 · L-05
+- [x] **L-08** · Leave items in `/approvals`; leave calendar (simple list by date) · 0.5 · L-05
 
 ## E5 — Recruitment & hiring (Days 5–6)
 
@@ -97,9 +97,9 @@ Estimates in hours. Rule IDs (BR-…) link to [04-business-rules.md](04-business
 
 ## E7 — Assets (Day 8)
 
-- [ ] **S-01** · Asset + AssetAssignment models, partial unique index, register list/create · 0.75
-- [ ] **S-02** · Assign (atomic available→assigned), return (condition), report damaged/lost + audit + tests · 1.25 · S-01 · BR-S1, BR-S2
-- [ ] **S-03** · Employee "My assets" + acknowledge · 0.5 · S-02 · BR-S3
+- [x] **S-01** · Asset + AssetAssignment models, partial unique index, register list/create · 0.75
+- [x] **S-02** · Assign (atomic available→assigned), return (condition), report damaged/lost + audit + tests · 1.25 · S-01 · BR-S1, BR-S2
+- [x] **S-03** · Employee "My assets" + acknowledge · 0.5 · S-02 · BR-S3
 - [ ] **S-04** · Asset detail with assignment history; link onboarding "issue laptop" task to assign · 0.5 · S-02, R-11
 
 ## E8 — Offboarding & audit (Day 8)
@@ -112,10 +112,10 @@ Estimates in hours. Rule IDs (BR-…) link to [04-business-rules.md](04-business
 
 ## E9 — Hardening & ship (Days 9–10)
 
-- [ ] **H-01** · Role dashboards with counters (pending approvals, today's attendance, open vacancies, assets out) · 1
+- [x] **H-01** · Role dashboards with counters (pending approvals, today's attendance, open vacancies, assets out) · 1
 - [ ] **H-02** · Run the full checklist in 08; fix failures · 2
 - [ ] **H-03** · Validation/UX pass: required markers, error messages, empty states, mobile width check · 1
-- [ ] **H-04** · Rich demo seed (15 employees, 1 month attendance, leave in all states, vacancy + applicants, locked payroll, assets, an exit case) · 1
+- [x] **H-04** · Rich demo seed (15 employees, 1 month attendance, leave in all states, vacancy + applicants, locked payroll, assets, an exit case) · 1
 - [ ] **H-05** · *(P1)* Reports page · 0.5
 - [ ] **H-06** · Deploy Render + Atlas, env vars, seed, smoke test each role · 1
 - [ ] **H-07** · README: setup, demo accounts, rule→test map, screenshots · 0.5

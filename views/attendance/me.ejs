@@ -19,7 +19,7 @@
 
 <div class="grid g4 mb">
   <section class="card"><p class="muted small">Present on time</p><p class="stat"><%= totals.present %></p></section>
-  <section class="card"><p class="muted small">Late</p><p class="stat" style="color: var(--warn);"><%= totals.late %></p><p class="muted small"><%= totals.lateMinutes %> min in total</p></section>
+  <section class="card"><p class="muted small">Late</p><p class="stat" style="color: var(--warn);"><%= totals.late %></p><p class="muted small"><%= fmtMinutes(totals.lateMinutes) %> in total</p></section>
   <section class="card"><p class="muted small">Absent</p><p class="stat" style="color: var(--bad);"><%= totals.absent %></p></section>
   <section class="card"><p class="muted small">Attendance rate</p><p class="stat"><%= pct %>%</p><p class="muted small"><%= totals.on_leave %> day<%= totals.on_leave === 1 ? '' : 's' %> on leave</p></section>
 </div>
@@ -36,7 +36,7 @@
             <td><%= d.label %><%= d.isToday ? ' · today' : '' %></td>
             <td>
               <% if (labels[d.status]) { %>
-                <span class="badge <%= badges[d.status] || '' %>"><%= labels[d.status] %><%= d.status === 'late' ? ` · ${d.lateMinutes} min` : '' %></span>
+                <span class="badge <%= badges[d.status] || '' %>"><%= labels[d.status] %><%= d.status === 'late' ? ` · ${fmtMinutes(d.lateMinutes)}` : '' %></span>
               <% } %>
               <% if (d.holidayName) { %><span class="small muted"><%= d.holidayName %></span><% } %>
             </td>

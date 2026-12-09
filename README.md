@@ -10,7 +10,14 @@ Currency **UGX**, time zone **Africa/Kampala (UTC+3, no DST)**. No biometrics, n
 | Epic | State |
 |------|-------|
 | E1 Foundation (auth, RBAC, layout, time/money helpers, audit log, seed, tests) | ✅ done |
-| E2–E9 | not started — see [docs/07-tasks.md](docs/07-tasks.md) |
+| E2 Employees & privacy (list, create/edit, profile tabs, pay privacy, /me, change requests) | ✅ done (admin users page E-08 to do) |
+| E3 Attendance (check in/out, late, holidays, my month, team day) | ✅ core done (corrections, absence job to do) |
+| E4 Leave (balances, request with live preview, manager → HR approval, approvals inbox) | ✅ core done (absence job, calendar to do) |
+| E7 Assets (register, assign/return, acknowledge, history) | ✅ core done |
+| E9 Role dashboards + demo data | ✅ dashboards, demo seed |
+| E5 Recruitment, E6 Payroll, E8 Offboarding & audit viewer | not started — see [docs/07-tasks.md](docs/07-tasks.md) |
+
+`npm run seed` and `npm run dev:mem` also load demo data: 12 staff (manager@ has a team of 5), five weeks of attendance, leave in every state, assets, and a pending change request.
 
 ## Quick start
 

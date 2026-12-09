@@ -37,7 +37,7 @@
               <td><%= r.jobTitle %><% if (r.department) { %><br><span class="muted small"><%= r.department %></span><% } %></td>
               <td>
                 <% if (labels[r.status]) { %>
-                  <span class="badge <%= badges[r.status] || '' %>"><%= labels[r.status] %><%= r.status === 'late' ? ` · ${r.lateMinutes} min` : '' %></span>
+                  <span class="badge <%= badges[r.status] || '' %>"><%= labels[r.status] %><%= r.status === 'late' ? ` · ${fmtMinutes(r.lateMinutes)}` : '' %></span>
                 <% } %>
               </td>
               <td><%= r.checkInAt ? fmtTime(r.checkInAt) : '' %></td>

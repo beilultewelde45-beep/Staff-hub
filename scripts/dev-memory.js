@@ -7,12 +7,14 @@ import { createApp } from '../app.js';
 import { seedUsers, DEMO_PASSWORD } from '../seed/seed.js';
 import { seedEmployees } from '../seed/seedEmployees.js'; // <-- NEW (E-02)
 import { seedReference } from '../seed/seedReference.js';
+import { seedDemo } from '../seed/seedDemo.js';
 
 const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 await connectDB(replSet.getUri('staffhub'));
 await seedUsers();
 await seedEmployees(); // <-- NEW (E-02)
 await seedReference();
+await seedDemo();
 
 const app = createApp({ sessionSecret: env.sessionSecret || 'dev-memory-secret' });
 const server = app.listen(env.port, () => {

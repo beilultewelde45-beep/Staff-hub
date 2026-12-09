@@ -1,6 +1,6 @@
 import { buildNav } from '../config/nav.js';
 import { ROLE_LABELS } from '../config/roles.js';
-import { fmt, fmtDate, fmtTime, fmtDateTime, nowKampala } from '../utils/time.js';
+import { fmt, fmtDate, fmtTime, fmtDateTime, fmtMinutes, nowKampala } from '../utils/time.js';
 import { fmtUGX } from '../utils/money.js';
 
 function initials(name = '') {
@@ -37,7 +37,7 @@ export function locals(generateCsrfToken) {
       },
     });
     res.locals.now = nowKampala();
-    Object.assign(res.locals, { fmt, fmtDate, fmtTime, fmtDateTime, fmtUGX });
+    Object.assign(res.locals, { fmt, fmtDate, fmtTime, fmtDateTime, fmtMinutes, fmtUGX });
     res.locals.title = 'StaffHub';
     next();
   };
