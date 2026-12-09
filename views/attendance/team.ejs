@@ -1,0 +1,52 @@
+<%
+  const order = ['present', 'late', 'not_in', 'absent', 'on_leave', 'holiday', 'day_off'];
+%>
+<div class="pagehead">
+  <div>
+    <h1><%= scope === 'team' ? 'Team attendance' : 'Attendance (all staff)' %></h1>
+    <p class="muted"><%= dateLabel %><%= holidayName ? ` · ${holidayName}` : '' %></p>
+  </div>
+  <form method="get" action="/attendance/team" class="row">
+    <a class="btn" href="/attendance/team?date=<%= prevDate %>">← <span class="sr-only">Previous day</span></a>
+    <label for="date" class="sr-only">Date</label>
+    <input id="date" type="date" name="date" value="<%= date %>" style="width: auto;">
+    <button type="submit" class="btn">Go</button>
+    <% if (nextDate) { %><a class="btn" href="/attendance/team?date=<%= nextDate %>"><span class="sr-only">Next day</span>→</a><% } %>
+  </form>
+</div>
+
+<div class="row wrap mb">
+  <% order.filter((s) => counts[s]).forEach((s) => { %>
+    <span class="badge <%= badges[s] || '' %>"><%= labels[s] %>: <%= counts[s] %></span>
+  <% }) %>
+</div>
+
+<section class="card">
+  <% if (rows.length === 0) { %>
+    <p class="muted"><%= scope === 'team' ? 'Nobody reports to you yet.' : 'No current employees.' %></p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Employee</th><th>Job</th><th>Status</th><th>Check in</th><th>Check out</th><th class="num">Hours</th></tr>
+        </thead>
+        <tbody>
+          <% rows.forEach((r) => { %>
+            <tr>
+              <td><a href="/employees/<%= r._id %>"><strong><%= r.name %></strong></a><br><span class="muted small"><%= r.employeeNo %></span></td>
+              <td><%= r.jobTitle %><% if (r.department) { %><br><span class="muted small"><%= r.department %></span><% } %></td>
+              <td>
+                <% if (labels[r.status]) { %>
+                  <span class="badge <%= badges[r.status] || '' %>"><%= labels[r.status] %><%= r.status === 'late' ? ` · ${r.lateMinutes} min` : '' %></span>
+                <% } %>
+              </td>
+              <td><%= r.checkInAt ? fmtTime(r.checkInAt) : '' %></td>
+              <td><%= r.checkOutAt ? fmtTime(r.checkOutAt) : '' %></td>
+              <td class="num"><%= r.worked %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

@@ -86,6 +86,7 @@ td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table-wrap { overflow-x: auto; }
 
+.stat { font-size: 26px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
 .kv { display: grid; grid-template-columns: 1fr; gap: 4px 12px; } .kv dt { color: var(--muted); } .kv dd { margin: 0 0 6px; }
 
 /* ---------- Public / auth pages ---------- */

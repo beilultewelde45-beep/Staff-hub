@@ -11,6 +11,8 @@
 </div>
 
 <div class="grid g2">
+  <% if (attendance) { %><%- include('../partials/attendance-widget') %><% } %>
+
   <section class="card">
     <h2>Your access</h2>
     <p class="muted small mb">Your menu shows only the areas these roles can use.</p>

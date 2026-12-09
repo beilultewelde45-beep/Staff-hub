@@ -1,0 +1,40 @@
+<%
+  const a = attendance;
+  const r = a.record;
+%>
+<section class="card">
+  <div class="row between">
+    <h2 style="margin: 0;">Attendance today</h2>
+    <a class="small" href="/attendance/me">My month →</a>
+  </div>
+  <p class="muted small" style="margin: 2px 0 14px;">Starts <%= a.schedule.startTime %> · <%= a.schedule.graceMinutes ?? 0 %> min grace</p>
+
+  <% if (a.kind === 'holiday') { %>
+    <p><span class="badge b-brand">Holiday</span> <%= a.holidayName %>. Enjoy your day off.</p>
+  <% } else if (a.kind === 'day_off') { %>
+    <p><span class="badge">Day off</span> Today is not one of your working days.</p>
+  <% } else if (!r) { %>
+    <p class="mb">You have not checked in yet.</p>
+    <form method="post" action="/attendance/check-in">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn primary big">Check in</button>
+    </form>
+  <% } else { %>
+    <dl class="kv mb">
+      <dt>Status</dt>
+      <dd>
+        <span class="badge <%= attendanceBadges[r.status] || '' %>"><%= attendanceLabels[r.status] %><%= r.status === 'late' ? ` · ${r.lateMinutes} min` : '' %></span>
+      </dd>
+      <% if (r.checkInAt) { %><dt>Checked in</dt><dd><%= fmtTime(r.checkInAt) %> EAT</dd><% } %>
+      <% if (r.checkOutAt) { %><dt>Checked out</dt><dd><%= fmtTime(r.checkOutAt) %> EAT</dd><% } %>
+    </dl>
+    <% if (a.canCheckOut) { %>
+      <form method="post" action="/attendance/check-out">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn big">Check out</button>
+      </form>
+    <% } else if (r.checkOutAt) { %>
+      <p class="muted small">Done for today.</p>
+    <% } %>
+  <% } %>
+</section>
