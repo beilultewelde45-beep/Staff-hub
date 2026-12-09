@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireRole } from '../middleware/auth.js';
 import { checkIn, checkOut, myMonth, teamDay, STATUS_LABELS, STATUS_BADGES } from '../services/attendanceService.js';
 import { ValidationError } from '../utils/errors.js';
-import { fmtTime } from '../utils/time.js';
+import { fmtTime, fmtMinutes } from '../utils/time.js';
 
 export const attendanceRouter = Router();
 
@@ -24,7 +24,7 @@ function backTo(req) {
 attendanceRouter.post('/attendance/check-in', requireRole('employee'), async (req, res, next) => {
   try {
     const record = await checkIn(req.user);
-    const late = record.lateMinutes > 0 ? ` You are ${record.lateMinutes} min late.` : ' You are on time.';
+    const late = record.lateMinutes > 0 ? ` You are ${fmtMinutes(record.lateMinutes)} late.` : ' You are on time.';
     req.flash('success', `Checked in at ${fmtTime(record.checkInAt)}.${late}`);
   } catch (err) {
     if (!(err instanceof ValidationError)) return next(err);

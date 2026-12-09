@@ -8,6 +8,7 @@ import { User } from '../models/User.js';
 import { hashPassword } from '../utils/password.js';
 import { seedEmployees } from './seedEmployees.js';
 import { seedReference } from './seedReference.js';
+import { seedDemo } from './seedDemo.js';
 
 export const DEMO_PASSWORD = 'Passw0rd!';
 
@@ -44,6 +45,8 @@ async function main() {
   console.log(`holidays: ${ref.holidays.created} added (${ref.holidays.total} in 2026)`);
   const staff = await seedEmployees();
   for (const r of staff) console.log(`${r.created ? 'created' : 'exists '}  ${r.employeeNo}  ${r.email}`);
+  const demo = await seedDemo();
+  console.log(demo.skipped ? 'demo data: already there' : `demo data: ${demo.staff} extra staff, ${demo.assets} assets, ${demo.leave} leave requests, attendance history`);
   console.log(`\nDemo password for all accounts: ${DEMO_PASSWORD}  (change before any real use)`);
   await disconnectDB();
 }

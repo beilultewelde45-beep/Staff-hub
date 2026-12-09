@@ -27,7 +27,7 @@ async function findOrCreate(Model, filter, values = {}) {
 export async function seedEmployees() {
   const schedule = await findOrCreate(WorkSchedule, { name: 'Standard Weekday' }, {
     workDays: [1, 2, 3, 4, 5],
-    startTime: '09:00',
+    startTime: '08:00',
     endTime: '17:00',
   });
 

@@ -58,3 +58,10 @@ export const fmtTime = (date) => fmt(date, 'HH:mm');
 export const fmtDateTime = (date) => `${fmt(date, 'ddd DD MMM YYYY · HH:mm')} EAT`;
 
 export { dayjs };
+
+/** 45 → "45 min", 808 → "13 h 28 min". */
+export function fmtMinutes(minutes) {
+  const m = Math.max(0, Math.round(Number(minutes) || 0));
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+}
