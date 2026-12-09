@@ -1,0 +1,110 @@
+<%
+  const person = (e) => (e ? `${e.firstName} ${e.lastName}` : '—');
+%>
+<div class="pagehead">
+  <div>
+    <h1><%= asset.tag %> · <%= asset.name %></h1>
+    <p class="muted"><%= asset.category %><%= asset.serialNo ? ' · S/N ' + asset.serialNo : '' %> · <span class="badge <%= badges[asset.status] %>"><%= asset.status %></span></p>
+  </div>
+  <a class="btn" href="/assets">Back to register</a>
+</div>
+
+<div class="grid g2 mb">
+  <section class="card">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Value</dt><dd><%= asset.value ? fmtUGX(asset.value) : '—' %></dd>
+      <dt>Purchased</dt><dd><%= asset.purchaseDate ? fmtDate(asset.purchaseDate) : '—' %></dd>
+      <dt>Held by</dt>
+      <dd>
+        <% if (current) { %>
+          <a href="/employees/<%= current.employee._id %>"><%= person(current.employee) %></a> since <%= fmtDate(current.issuedAt) %>
+          <br><span class="badge <%= current.acknowledgedAt ? 'b-ok' : 'b-warn' %>"><%= current.acknowledgedAt ? 'acknowledged ' + fmtDate(current.acknowledgedAt) : 'not acknowledged yet' %></span>
+        <% } else { %>Nobody<% } %>
+      </dd>
+    </dl>
+  </section>
+
+  <% if (canEdit) { %>
+    <section class="card">
+      <% if (asset.status === 'available') { %>
+        <h2>Assign</h2>
+        <form method="post" action="/assets/<%= asset._id %>/assign" class="stack">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div>
+            <label for="employee">Employee <span class="req">*</span></label>
+            <select id="employee" name="employee" required>
+              <option value="">Choose…</option>
+              <% people.forEach((p) => { %><option value="<%= p._id %>"><%= p.firstName %> <%= p.lastName %> (<%= p.employeeNo %>)</option><% }) %>
+            </select>
+          </div>
+          <div>
+            <label for="notes">Notes</label>
+            <input id="notes" name="notes" placeholder="e.g. with charger and bag">
+          </div>
+          <div class="row"><button type="submit" class="btn primary">Assign</button></div>
+        </form>
+      <% } else if (asset.status === 'assigned') { %>
+        <h2>Record return</h2>
+        <form method="post" action="/assets/<%= asset._id %>/return" class="stack">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div>
+            <label for="condition">Condition <span class="req">*</span></label>
+            <select id="condition" name="condition" required>
+              <option value="good">Good</option>
+              <option value="damaged">Damaged</option>
+              <option value="lost">Lost</option>
+            </select>
+          </div>
+          <div>
+            <label for="return-notes">Notes (required if damaged or lost)</label>
+            <input id="return-notes" name="notes" placeholder="e.g. cracked screen">
+          </div>
+          <div class="row"><button type="submit" class="btn primary">Record return</button></div>
+        </form>
+      <% } else { %>
+        <h2>Change status</h2>
+        <form method="post" action="/assets/<%= asset._id %>/status" class="stack">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div>
+            <label for="status">New status</label>
+            <select id="status" name="status">
+              <% if (asset.status !== 'available') { %><option value="available">Available (repaired / found)</option><% } %>
+              <% if (asset.status !== 'retired') { %><option value="retired">Retired (written off)</option><% } %>
+            </select>
+          </div>
+          <div>
+            <label for="reason">Reason <span class="req">*</span></label>
+            <input id="reason" name="reason" required>
+          </div>
+          <div class="row"><button type="submit" class="btn">Save</button></div>
+        </form>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+
+<section class="card">
+  <h2>History</h2>
+  <% if (history.length === 0) { %>
+    <p class="muted">Never assigned.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Issued</th><th>Acknowledged</th><th>Returned</th><th>Condition</th><th>Notes</th></tr></thead>
+        <tbody>
+          <% history.forEach((h) => { %>
+            <tr>
+              <td><%= person(h.employee) %></td>
+              <td><%= fmtDate(h.issuedAt) %><br><span class="muted small">by <%= h.issuedBy?.displayName ?? '—' %></span></td>
+              <td><%= h.acknowledgedAt ? fmtDate(h.acknowledgedAt) : '—' %></td>
+              <td><%= h.returnedAt ? fmtDate(h.returnedAt) : (h.open ? 'still out' : '—') %><% if (h.receivedBy) { %><br><span class="muted small">to <%= h.receivedBy.displayName %></span><% } %></td>
+              <td><%= h.returnCondition || '' %></td>
+              <td class="small"><%= [h.issueNotes, h.returnNotes].filter(Boolean).join(' · ') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

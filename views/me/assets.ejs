@@ -1,0 +1,60 @@
+<div class="pagehead">
+  <div>
+    <h1>My assets</h1>
+    <p class="muted">Company equipment issued to you. Please confirm you received each item.</p>
+  </div>
+</div>
+
+<section class="card mb">
+  <h2>With you now (<%= current.length %>)</h2>
+  <% if (current.length === 0) { %>
+    <p class="muted">You don't hold any company assets.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Asset</th><th>Category</th><th>Serial</th><th>Issued</th><th></th></tr></thead>
+        <tbody>
+          <% current.forEach((a) => { %>
+            <tr>
+              <td><strong><%= a.asset.tag %></strong> · <%= a.asset.name %><% if (a.issueNotes) { %><br><span class="muted small"><%= a.issueNotes %></span><% } %></td>
+              <td><%= a.asset.category %></td>
+              <td class="small"><%= a.asset.serialNo || '—' %></td>
+              <td><%= fmtDate(a.issuedAt) %><br><span class="muted small">by <%= a.issuedBy?.displayName ?? '—' %></span></td>
+              <td>
+                <% if (a.acknowledgedAt) { %>
+                  <span class="badge b-ok">Acknowledged <%= fmtDate(a.acknowledgedAt) %></span>
+                <% } else { %>
+                  <form method="post" action="/assets/assignments/<%= a._id %>/acknowledge">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn primary">I received this</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<% if (past.length) { %>
+  <section class="card">
+    <h2>Returned</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Asset</th><th>Issued</th><th>Returned</th><th>Condition</th></tr></thead>
+        <tbody>
+          <% past.forEach((a) => { %>
+            <tr>
+              <td><%= a.asset.tag %> · <%= a.asset.name %></td>
+              <td><%= fmtDate(a.issuedAt) %></td>
+              <td><%= fmtDate(a.returnedAt) %></td>
+              <td><%= a.returnCondition %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
