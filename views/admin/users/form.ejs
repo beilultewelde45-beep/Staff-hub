@@ -1,0 +1,62 @@
+<%
+  const v = (key) => (values[key] ?? '');
+%>
+<div class="pagehead">
+  <div>
+    <h1>New user</h1>
+    <p class="muted">Creates a sign-in account with a temporary password.</p>
+  </div>
+  <a class="btn" href="/admin/users">Back to users</a>
+</div>
+
+<% if (formError) { %>
+  <div class="alert bad" role="alert"><%= formError %></div>
+<% } %>
+
+<form method="post" action="/admin/users" class="stack" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <section class="card">
+    <h2>Account</h2>
+    <div class="grid g2 stack">
+      <div>
+        <label for="displayName">Name <span class="req">*</span></label>
+        <input id="displayName" name="displayName" value="<%= v('displayName') %>" required>
+        <%- include('../../partials/field-error', { error: errors.displayName }) %>
+      </div>
+      <div>
+        <label for="email">Email (used to sign in) <span class="req">*</span></label>
+        <input id="email" name="email" type="email" value="<%= v('email') %>" required>
+        <%- include('../../partials/field-error', { error: errors.email }) %>
+      </div>
+      <div>
+        <label for="employee">Linked employee record</label>
+        <select id="employee" name="employee">
+          <option value="">None (for example a pure administrator)</option>
+          <% options.employees.forEach((e) => { %>
+            <option value="<%= e._id %>"<%= String(e._id) === v('employee') ? ' selected' : '' %>><%= e.label %></option>
+          <% }) %>
+        </select>
+        <%- include('../../partials/field-error', { error: errors.employee }) %>
+        <p class="muted small">Only employees without an account are listed. The Employee role needs one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Roles <span class="req">*</span></h2>
+    <p class="muted small">A person can hold several roles, for example Line Manager and Employee.</p>
+    <% ROLE_KEYS.forEach((role) => { %>
+      <label class="row" for="role-<%= role %>">
+        <input id="role-<%= role %>" type="checkbox" name="roles" value="<%= role %>" style="width: auto;"<%= values.roles.includes(role) ? ' checked' : '' %>>
+        <span><%= ROLE_LABELS[role] %></span>
+      </label>
+    <% }) %>
+    <%- include('../../partials/field-error', { error: errors.roles }) %>
+  </section>
+
+  <div class="row">
+    <button type="submit" class="btn primary big">Create account</button>
+    <a class="btn big" href="/admin/users">Cancel</a>
+  </div>
+</form>
