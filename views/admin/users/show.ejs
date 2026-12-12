@@ -1,0 +1,62 @@
+<div class="pagehead">
+  <div>
+    <h1><%= account.displayName %><% if (account.isMe) { %> <span class="muted small">(you)</span><% } %></h1>
+    <p class="muted">
+      <%= account.email %> ·
+      <% if (account.isActive) { %><span class="badge b-ok">active</span><% } else { %><span class="badge b-bad">deactivated</span><% } %>
+    </p>
+  </div>
+  <a class="btn" href="/admin/users">Back to users</a>
+</div>
+
+<section class="card mb">
+  <h2>Account</h2>
+  <dl class="kv">
+    <dt>Email</dt><dd><%= account.email %></dd>
+    <dt>Employee record</dt>
+    <dd>
+      <% if (account.employeeId) { %><a href="/employees/<%= account.employeeId %>"><%= account.employeeText %></a><% } else { %>None<% } %>
+    </dd>
+    <dt>Last sign-in</dt><dd><%= account.lastLoginAt ? fmtDateTime(account.lastLoginAt) : 'never' %></dd>
+  </dl>
+</section>
+
+<form method="post" action="/admin/users/<%= account._id %>/roles" class="stack" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="_method" value="PATCH">
+  <section class="card mb">
+    <h2>Roles</h2>
+    <p class="muted small">Changes apply from the user's next page. Every change is saved to the audit log.</p>
+    <% ROLE_KEYS.forEach((role) => { %>
+      <label class="row" for="role-<%= role %>">
+        <input id="role-<%= role %>" type="checkbox" name="roles" value="<%= role %>" style="width: auto;"<%= account.roles.includes(role) ? ' checked' : '' %>>
+        <span><%= ROLE_LABELS[role] %></span>
+      </label>
+    <% }) %>
+    <% if (account.isMe) { %><p class="muted small">You cannot remove your own administrator role.</p><% } %>
+    <div class="row" style="margin-top: 12px;"><button type="submit" class="btn primary">Save roles</button></div>
+  </section>
+</form>
+
+<section class="card">
+  <h2>Account status</h2>
+  <% if (account.isMe) { %>
+    <p class="muted">You cannot deactivate your own account.</p>
+  <% } else if (account.isActive) { %>
+    <p class="muted">A deactivated person is signed out immediately and cannot sign in. Their records are kept.</p>
+    <form method="post" action="/admin/users/<%= account._id %>/deactivate" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="reason">Reason <span class="req">*</span></label>
+      <input id="reason" name="reason" placeholder="e.g. Left the company">
+      <div class="row"><button type="submit" class="btn">Deactivate account</button></div>
+    </form>
+  <% } else { %>
+    <p class="muted">This account is deactivated.</p>
+    <form method="post" action="/admin/users/<%= account._id %>/reactivate" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="reason">Reason <span class="req">*</span></label>
+      <input id="reason" name="reason" placeholder="e.g. Returned from leave">
+      <div class="row"><button type="submit" class="btn primary">Reactivate account</button></div>
+    </form>
+  <% } %>
+</section>

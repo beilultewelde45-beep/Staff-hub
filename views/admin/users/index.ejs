@@ -1,0 +1,59 @@
+<div class="pagehead">
+  <div>
+    <h1>Users</h1>
+    <p class="muted"><%= counts.total %> accounts · <%= counts.active %> active · <%= counts.inactive %> deactivated</p>
+  </div>
+  <a class="btn primary" href="/admin/users/new">+ New user</a>
+</div>
+
+<form method="get" action="/admin/users" class="card mb">
+  <div class="grid g3">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" name="q" type="search" value="<%= filters.q %>" placeholder="Name or email">
+    </div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All</option>
+        <option value="active"<%= filters.status === 'active' ? ' selected' : '' %>>Active</option>
+        <option value="inactive"<%= filters.status === 'inactive' ? ' selected' : '' %>>Deactivated</option>
+      </select>
+    </div>
+    <div class="row" style="align-items: flex-end;">
+      <button type="submit" class="btn primary">Search</button>
+      <a class="btn" href="/admin/users">Clear</a>
+    </div>
+  </div>
+</form>
+
+<section class="card">
+  <% if (users.length === 0) { %>
+    <p class="muted">No accounts match.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Roles</th><th>Employee record</th><th>Status</th><th>Last sign-in</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% users.forEach((u) => { %>
+            <tr>
+              <td><strong><%= u.displayName %></strong><% if (u.isMe) { %> <span class="muted small">(you)</span><% } %></td>
+              <td><%= u.email %></td>
+              <td>
+                <% u.roleLabels.forEach((label) => { %><span class="badge b-info"><%= label %></span> <% }) %>
+              </td>
+              <td><%= u.employeeText || '—' %></td>
+              <td>
+                <% if (u.isActive) { %><span class="badge b-ok">active</span><% } else { %><span class="badge b-bad">deactivated</span><% } %>
+              </td>
+              <td><%= u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : 'never' %></td>
+              <td><a class="btn" href="/admin/users/<%= u._id %>">Manage</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

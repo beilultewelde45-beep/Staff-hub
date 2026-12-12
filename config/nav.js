@@ -6,16 +6,16 @@ export const NAV = [
     label: 'Overview',
     items: [
       { href: '/', text: 'Dashboard', roles: ['*'], ready: true },
-      { href: '/approvals', text: 'Approvals', roles: ['manager', 'hr'], ready: true },
+      { href: '/approvals', text: 'Approvals', roles: ['manager', 'hr'] },
     ],
   },
   {
     label: 'Me',
     items: [
-      { href: '/attendance/me', text: 'My attendance', roles: ['employee'], ready: true },
-      { href: '/leave', text: 'Leave', roles: ['employee'], ready: true },
+      { href: '/attendance/me', text: 'My attendance', roles: ['employee'] },
+      { href: '/leave', text: 'Leave', roles: ['employee'] },
       { href: '/me/payslips', text: 'Payslips', roles: ['employee'] },
-      { href: '/me/assets', text: 'My assets', roles: ['employee'], ready: true },
+      { href: '/me/assets', text: 'My assets', roles: ['employee'] },
       { href: '/me', text: 'My profile', roles: ['employee'], ready: true }, // ready: true <-- CHANGED (E-06)
     ],
   },
@@ -24,7 +24,7 @@ export const NAV = [
     items: [
       { href: '/employees', text: 'Employees', roles: ['hr', 'manager', 'payroll'], ready: true }, // ready: true <-- CHANGED (E-04)
       { href: '/change-requests', text: 'Change requests', roles: ['hr'], ready: true }, // <-- NEW (E-07)
-      { href: '/attendance/team', text: 'Team attendance', roles: ['manager', 'hr'], ready: true },
+      { href: '/attendance/team', text: 'Team attendance', roles: ['manager'] },
       { href: '/onboarding', text: 'Onboarding', roles: ['hr', 'manager', 'asset'] },
       { href: '/exits', text: 'Offboarding', roles: ['hr', 'asset', 'payroll'] },
     ],
@@ -41,13 +41,13 @@ export const NAV = [
     items: [
       { href: '/attendance/months', text: 'Attendance months', roles: ['payroll', 'hr'] },
       { href: '/payroll', text: 'Payroll', roles: ['payroll', 'hr'] },
-      { href: '/assets', text: 'Assets', roles: ['asset', 'hr'], ready: true },
+      { href: '/assets', text: 'Assets', roles: ['asset', 'hr'] },
     ],
   },
   {
     label: 'System',
     items: [
-      { href: '/admin/users', text: 'Users', roles: ['admin'] },
+      { href: '/admin/users', text: 'Users', roles: ['admin'], ready: true }, // ready: true <-- CHANGED (E-08)
       { href: '/admin/settings', text: 'Settings', roles: ['admin'] },
       { href: '/audit', text: 'Audit log', roles: ['admin', 'hr'] },
     ],
