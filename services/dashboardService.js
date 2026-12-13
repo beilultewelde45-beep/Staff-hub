@@ -10,6 +10,10 @@ import { todayKey } from '../utils/time.js';
 import { today as attendanceToday } from './attendanceService.js';
 import { balancesFor, pendingFor } from './leaveService.js';
 import { summary as assetSummary } from './assetService.js';
+import { AttendanceCorrection } from '../models/AttendanceCorrection.js';
+import { Vacancy } from '../models/Vacancy.js';
+import { Requisition } from '../models/Requisition.js';
+import { Offer } from '../models/Offer.js';
 
 const ACTIVE = ['onboarding', 'active', 'exiting'];
 
@@ -41,6 +45,21 @@ export async function forUser(user, { now = new Date() } = {}) {
   if (hasAnyRole(user, ['manager', 'hr'])) {
     out.approvals = { leave: (await pendingFor(user)).length };
   }
+
+  if (hasAnyRole(user, ['manager']) && user.employee) {
+    const team = await Employee.find({ manager: user.employee }).distinct('_id');
+    out.approvals = { ...out.approvals, corrections: await AttendanceCorrection.countDocuments({ employee: { $in: team }, status: 'pending' }) };
+  }
+
+  if (hasAnyRole(user, ['hr'])) {
+    const [requisitions, offers] = await Promise.all([
+      Requisition.countDocuments({ status: 'submitted' }),
+      Offer.countDocuments({ status: 'pending_approval' }),
+    ]);
+    out.approvals = { ...out.approvals, requisitions, offers };
+  }
+
+  if (hasAnyRole(user, ['recruiter'])) out.recruitment = { openVacancies: await Vacancy.countDocuments({ status: 'published' }) };
 
   if (hasAnyRole(user, ['manager']) && user.employee) {
     const team = await Employee.find({ manager: user.employee, status: { $in: ACTIVE } }).distinct('_id');

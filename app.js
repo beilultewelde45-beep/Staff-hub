@@ -22,6 +22,13 @@ import { attendanceRouter } from './routes/attendance.js'; // <-- NEW (E3)
 import { leaveRouter } from './routes/leave.js'; // <-- NEW (E4)
 import { assetsRouter } from './routes/assets.js'; // <-- NEW (E7)
 import { adminUsersRouter } from './routes/adminUsers.js'; // <-- NEW (E-08)
+import { careersRouter, recruitmentRouter } from './routes/recruitment.js';
+import { adminSettingsRouter } from './routes/adminSettings.js';
+import { payrollRouter } from './routes/payroll.js';
+import { offboardingRouter } from './routes/offboarding.js';
+import { auditRouter } from './routes/audit.js';
+import { reportsRouter } from './routes/reports.js';
+import { performanceRouter } from './routes/performance.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -72,6 +79,7 @@ export function createApp({ sessionSecret = env.sessionSecret, loginRateLimit = 
 
   // Public routes
   app.use(authRouter({ loginRateLimit }));
+  app.use(careersRouter);
 
   // Everything below requires a signed-in, active user (BR-A1, BR-A7)
   app.use(requireAuth);
@@ -84,6 +92,13 @@ export function createApp({ sessionSecret = env.sessionSecret, loginRateLimit = 
   app.use(leaveRouter); // <-- NEW (E4)
   app.use(assetsRouter); // <-- NEW (E7)
   app.use(adminUsersRouter); // <-- NEW (E-08)
+  app.use(adminSettingsRouter);
+  app.use(recruitmentRouter);
+  app.use(payrollRouter);
+  app.use(offboardingRouter);
+  app.use(auditRouter);
+  app.use(reportsRouter);
+  app.use(performanceRouter);
   app.use(notFound);
   app.use(errorHandler);
 

@@ -136,6 +136,8 @@ Mongoose `pre('save'|'findOneAndUpdate')` hook rejects edits when run is locked 
 
 ## Cross-cutting
 
+**Implementation note:** The current `PerformanceReview` MVP stores `employee`, `reviewer`, `period`, `rating`, and `comments`. Reviews are visible to the reviewer and reviewed employee only; no approval or acknowledgement workflow is implemented.
+
 ### AuditLog
 `actor` ref User, `action` (e.g. `leave.approve`), `entity`, `entityId`, `before`, `after`, `reason`, `at`. Index `{ entity: 1, entityId: 1 }`, `{ at: -1 }`. Append-only (no update/delete routes).
 

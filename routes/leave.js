@@ -15,8 +15,10 @@ import {
   HR_APPROVAL_THRESHOLD_DAYS,
 } from '../services/leaveService.js';
 import { listForReview } from '../services/changeRequestService.js';
+import { pendingCorrectionsFor } from '../services/attendanceWorkflowService.js';
 import { ValidationError } from '../utils/errors.js';
 import { todayKey } from '../utils/time.js';
+import { getSettings } from '../services/settingsService.js';
 
 export const leaveRouter = Router();
 
@@ -36,14 +38,14 @@ leaveRouter.get('/leave', requireRole('employee'), async (req, res, next) => {
 });
 
 async function renderForm(req, res, { status = 200, values = {}, errors = {}, formError = '' } = {}) {
-  const [types, mine] = await Promise.all([listTypes(), listMine(req.user)]);
+  const [types, mine, settings] = await Promise.all([listTypes(), listMine(req.user), getSettings()]);
   const today = todayKey();
   res.status(status).render('leave/new', {
     title: 'Request leave',
     types,
     balances: mine.balances,
     hasManager: mine.hasManager,
-    threshold: HR_APPROVAL_THRESHOLD_DAYS,
+    threshold: settings.hrApprovalThresholdDays ?? HR_APPROVAL_THRESHOLD_DAYS,
     today,
     values: { leaveType: '', startDate: '', endDate: '', reason: '', ...values },
     errors,
@@ -118,16 +120,18 @@ leaveRouter.post('/leave/:id/review', requireRole('manager', 'hr'), async (req, 
 leaveRouter.get('/approvals', requireRole('manager', 'hr'), async (req, res, next) => {
   try {
     const isHr = req.user.roles.includes('hr');
-    const [leave, upcoming, changeRequests] = await Promise.all([
+    const [leave, upcoming, changeRequests, corrections] = await Promise.all([
       pendingFor(req.user),
       upcomingFor(req.user),
       isHr ? listForReview(req.user, { status: 'pending' }) : null,
+      req.user.roles.includes('manager') ? pendingCorrectionsFor(req.user) : [],
     ]);
     res.render('approvals/index', {
       title: 'Approvals',
       leave,
       upcoming,
       changeRequestCount: changeRequests?.counts.pending ?? 0,
+      corrections,
       isHr,
       ...labels,
     });

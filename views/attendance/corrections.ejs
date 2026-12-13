@@ -1,0 +1,18 @@
+<div class="pagehead"><div><h1>Attendance corrections</h1><p class="muted">Requests are reviewed by your line manager. Give a reason.</p></div><a class="btn" href="/attendance/me">Back to attendance</a></div>
+<section class="card mb">
+  <% if (formError) { %><div class="alert bad"><%= formError %></div><% } %>
+  <form method="post" action="/attendance/corrections" class="grid g2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div><label for="workDate">Work date</label><input id="workDate" type="date" name="workDate" value="<%= values.workDate || '' %>" required></div>
+    <div><label for="checkInTime">Correct check-in (optional)</label><input id="checkInTime" type="time" name="checkInTime" value="<%= values.checkInTime || '' %>"></div>
+    <div><label for="checkOutTime">Correct check-out (optional)</label><input id="checkOutTime" type="time" name="checkOutTime" value="<%= values.checkOutTime || '' %>"></div>
+    <div><label for="reason">Reason</label><textarea id="reason" name="reason" maxlength="500" required><%= values.reason || '' %></textarea></div>
+    <div><button class="btn primary" type="submit">Send correction request</button></div>
+  </form>
+</section>
+<section class="card"><h2>My requests</h2>
+  <% if (!requests.length) { %><p class="muted">You have not requested a correction.</p><% } else { %>
+  <div class="table-wrap"><table><thead><tr><th>Date</th><th>Requested check-in</th><th>Requested check-out</th><th>Reason</th><th>Status</th><th>Review note</th></tr></thead><tbody>
+    <% requests.forEach((r) => { %><tr><td><%= r.workDate %></td><td><%= r.requestedCheckIn ? fmtTime(r.requestedCheckIn) : '—' %></td><td><%= r.requestedCheckOut ? fmtTime(r.requestedCheckOut) : '—' %></td><td><%= r.reason %></td><td><%= r.status %></td><td><%= r.reviewReason || '—' %></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</section>

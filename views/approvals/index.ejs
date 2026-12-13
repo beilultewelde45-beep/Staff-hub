@@ -18,6 +18,24 @@
   </section>
 <% } %>
 
+<% if (currentUser.roles.includes('manager')) { %>
+<section class="card mb">
+  <h2>Attendance corrections (<%= corrections.length %>)</h2>
+  <% if (!corrections.length) { %><p class="muted">No corrections are waiting for you.</p><% } %>
+  <% corrections.forEach((c) => { %>
+    <div class="card mb" style="padding:14px">
+      <strong><%= c.employee.firstName %> <%= c.employee.lastName %></strong> <span class="muted small"><%= c.employee.employeeNo %></span>
+      <p><%= c.workDate %> · Check-in: <%= c.requestedCheckIn ? fmtTime(c.requestedCheckIn) : 'unchanged' %> · Check-out: <%= c.requestedCheckOut ? fmtTime(c.requestedCheckOut) : 'unchanged' %></p>
+      <p><%= c.reason %></p>
+      <div class="row wrap">
+        <form method="post" action="/attendance/corrections/<%= c._id %>/review"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary" name="decision" value="approve">Approve</button></form>
+        <form method="post" action="/attendance/corrections/<%= c._id %>/review" class="row"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input name="reason" placeholder="Reason required to reject"><button class="btn danger" name="decision" value="reject">Reject</button></form>
+      </div>
+    </div>
+  <% }) %>
+</section>
+<% } %>
+
 <section class="card mb">
   <h2>Leave requests (<%= leave.length %>)</h2>
   <% if (leave.length === 0) { %>

@@ -22,6 +22,8 @@
 
 ## 3. Rule test checklist
 
+New automated suites include `tests/attendanceWorkflow.test.js`, `tests/recruitment.test.js`, `tests/payroll.test.js`, `tests/paye.test.js`, `tests/adminSettings.test.js`, `tests/performance.test.js`, `tests/offboarding.test.js`, and `tests/auditReports.test.js`, alongside the original employee, leave, asset, authentication, and audit suites.
+
 | Test | Scenario | Expected |
 |------|----------|----------|
 | T-A1 | Open `/employees` logged out | Redirect to `/login` |
@@ -75,3 +77,6 @@
 7. **assets@**: assign laptop → try assigning to someone else (blocked) → employee acknowledges.
 8. **hr@**: open exit case → try closing with laptop out (blocked) → return laptop, complete items → run deactivation → user can't log in; records still visible.
 9. **hr@**: audit log showing the whole story.
+10. **employee@ / manager@**: request an attendance correction with a reason; manager approves it. As admin, run absence marking for a past working day and confirm holidays/leave/days off receive the right status.
+11. **payroll@ / hr@**: record a staff loan; confirm the loan blocks exit clearance while it has an unpaid balance. Use `/reports` as HR to show headcount, approved leave, last locked attendance and locked payroll totals.
+12. **manager@**: record a 1–5 rating and comments for a direct report at `/performance`; sign in as that employee to view the review. Try a different employee account and confirm it cannot see the review.

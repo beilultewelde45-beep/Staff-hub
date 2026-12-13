@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { protectFromDeletion } from '../utils/retentionGuard.js';
 
 const wholeShillings = { validator: Number.isInteger, message: 'Amount must be a whole number of UGX' };
 
@@ -24,5 +25,7 @@ const compensationSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+protectFromDeletion(compensationSchema, 'Compensation');
 
 export const Compensation = mongoose.models.Compensation || mongoose.model('Compensation', compensationSchema);

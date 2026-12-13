@@ -13,8 +13,9 @@ export const NAV = [
     label: 'Me',
     items: [
       { href: '/attendance/me', text: 'My attendance', roles: ['employee'] },
+      { href: '/attendance/corrections', text: 'Attendance corrections', roles: ['employee'], ready: true },
       { href: '/leave', text: 'Leave', roles: ['employee'] },
-      { href: '/me/payslips', text: 'Payslips', roles: ['employee'] },
+      { href: '/me/payslips', text: 'Payslips', roles: ['employee'], ready: true },
       { href: '/me/assets', text: 'My assets', roles: ['employee'] },
       { href: '/me', text: 'My profile', roles: ['employee'], ready: true }, // ready: true <-- CHANGED (E-06)
     ],
@@ -25,22 +26,26 @@ export const NAV = [
       { href: '/employees', text: 'Employees', roles: ['hr', 'manager', 'payroll'], ready: true }, // ready: true <-- CHANGED (E-04)
       { href: '/change-requests', text: 'Change requests', roles: ['hr'], ready: true }, // <-- NEW (E-07)
       { href: '/attendance/team', text: 'Team attendance', roles: ['manager'] },
-      { href: '/onboarding', text: 'Onboarding', roles: ['hr', 'manager', 'asset'] },
-      { href: '/exits', text: 'Offboarding', roles: ['hr', 'asset', 'payroll'] },
+      { href: '/performance', text: 'Performance reviews', roles: ['manager', 'employee'], ready: true },
+      { href: '/onboarding', text: 'Onboarding', roles: ['hr', 'manager', 'asset', 'employee'], ready: true },
+      { href: '/exits', text: 'Offboarding', roles: ['hr', 'asset', 'payroll', 'manager', 'employee', 'admin'], ready: true },
     ],
   },
   {
     label: 'Recruitment',
     items: [
-      { href: '/requisitions', text: 'Requisitions', roles: ['manager', 'hr', 'recruiter'] },
-      { href: '/vacancies', text: 'Vacancies & pipeline', roles: ['recruiter', 'hr'] },
+      { href: '/requisitions', text: 'Requisitions', roles: ['manager', 'hr', 'recruiter'], ready: true },
+      { href: '/vacancies', text: 'Vacancies & pipeline', roles: ['recruiter', 'hr'], ready: true },
+      { href: '/offers', text: 'Offers', roles: ['recruiter', 'hr'], ready: true },
     ],
   },
   {
     label: 'Finance & assets',
     items: [
-      { href: '/attendance/months', text: 'Attendance months', roles: ['payroll', 'hr'] },
-      { href: '/payroll', text: 'Payroll', roles: ['payroll', 'hr'] },
+      { href: '/attendance/months', text: 'Attendance months', roles: ['payroll', 'hr'], ready: true },
+      { href: '/payroll', text: 'Payroll', roles: ['payroll', 'hr'], ready: true },
+      { href: '/payroll/adjustments', text: 'Adjustments', roles: ['payroll', 'hr'], ready: true },
+      { href: '/loans', text: 'Staff loans', roles: ['payroll'], ready: true },
       { href: '/assets', text: 'Assets', roles: ['asset', 'hr'] },
     ],
   },
@@ -48,8 +53,10 @@ export const NAV = [
     label: 'System',
     items: [
       { href: '/admin/users', text: 'Users', roles: ['admin'], ready: true }, // ready: true <-- CHANGED (E-08)
-      { href: '/admin/settings', text: 'Settings', roles: ['admin'] },
-      { href: '/audit', text: 'Audit log', roles: ['admin', 'hr'] },
+      { href: '/admin/jobs', text: 'Attendance jobs', roles: ['admin'], ready: true },
+      { href: '/admin/settings', text: 'Settings', roles: ['admin'], ready: true },
+      { href: '/audit', text: 'Audit log', roles: ['admin', 'hr'], ready: true },
+      { href: '/reports', text: 'HR reports', roles: ['hr'], ready: true },
     ],
   },
 ];

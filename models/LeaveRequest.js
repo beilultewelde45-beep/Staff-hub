@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { protectFromDeletion } from '../utils/retentionGuard.js';
 
 export const LEAVE_STATUSES = ['pending_manager', 'pending_hr', 'approved', 'rejected', 'cancelled'];
 export const OPEN_LEAVE_STATUSES = ['pending_manager', 'pending_hr', 'approved']; // count for overlap checks (BR-L7)
@@ -31,5 +32,6 @@ const leaveRequestSchema = new mongoose.Schema(
 );
 
 leaveRequestSchema.index({ employee: 1, status: 1, startDate: 1 });
+protectFromDeletion(leaveRequestSchema, 'Leave request');
 
 export const LeaveRequest = mongoose.models.LeaveRequest || mongoose.model('LeaveRequest', leaveRequestSchema);

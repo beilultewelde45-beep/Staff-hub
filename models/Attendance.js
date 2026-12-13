@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { protectFromDeletion } from '../utils/retentionGuard.js';
 
 export const ATTENDANCE_STATUSES = ['present', 'late', 'absent', 'on_leave', 'holiday', 'day_off'];
 export const ATTENDANCE_SOURCES = ['self', 'correction', 'system'];
@@ -20,5 +21,6 @@ const attendanceSchema = new mongoose.Schema(
 // BR-L1: one record per employee per working day, guaranteed by the database.
 attendanceSchema.index({ employee: 1, workDate: 1 }, { unique: true });
 attendanceSchema.index({ workDate: 1 });
+protectFromDeletion(attendanceSchema, 'Attendance');
 
 export const Attendance = mongoose.models.Attendance || mongoose.model('Attendance', attendanceSchema);

@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { requireRole } from '../middleware/auth.js';
 import { checkIn, checkOut, myMonth, teamDay, STATUS_LABELS, STATUS_BADGES } from '../services/attendanceService.js';
 import { ValidationError } from '../utils/errors.js';
-import { fmtTime, fmtMinutes } from '../utils/time.js';
+import { fmtTime, fmtMinutes, todayKey } from '../utils/time.js';
+import { requestCorrection, correctionsForEmployee, reviewCorrection, markAbsences } from '../services/attendanceWorkflowService.js';
 
 export const attendanceRouter = Router();
 
@@ -52,6 +53,54 @@ attendanceRouter.get('/attendance/me', requireRole('employee'), async (req, res,
     res.render('attendance/me', { title: 'My attendance', ...data, labels: STATUS_LABELS, badges: STATUS_BADGES });
   } catch (err) {
     next(err);
+  }
+});
+
+attendanceRouter.get('/attendance/corrections', requireRole('employee'), async (req, res, next) => {
+  try {
+    const requests = await correctionsForEmployee(req.user);
+    res.render('attendance/corrections', { title: 'Attendance corrections', requests, values: {}, formError: '' });
+  } catch (err) { next(err); }
+});
+
+attendanceRouter.post('/attendance/corrections', requireRole('employee'), async (req, res, next) => {
+  try {
+    await requestCorrection(req.user, req.body);
+    req.flash('success', 'Your attendance correction request was sent to your manager.');
+    res.redirect('/attendance/corrections');
+  } catch (err) {
+    if (!(err instanceof ValidationError)) return next(err);
+    try {
+      const requests = await correctionsForEmployee(req.user);
+      res.status(400).render('attendance/corrections', { title: 'Attendance corrections', requests, values: req.body, formError: err.message });
+    } catch (loadError) { next(loadError); }
+  }
+});
+
+attendanceRouter.post('/attendance/corrections/:id/review', requireRole('manager'), async (req, res, next) => {
+  try {
+    const result = await reviewCorrection(req.user, req.params.id, { decision: text(req.body.decision), reason: text(req.body.reason) });
+    req.flash('success', `${result.status === 'approved' ? 'Approved' : 'Rejected'} correction for ${result.employeeName}.`);
+  } catch (err) {
+    if (!(err instanceof ValidationError)) return next(err);
+    req.flash('error', err.message);
+  }
+  res.redirect('/approvals');
+});
+
+attendanceRouter.get('/admin/jobs', requireRole('admin'), (req, res) => {
+  res.render('admin/jobs', { title: 'Attendance jobs', today: todayKey() });
+});
+
+attendanceRouter.post('/admin/jobs/mark-absences', requireRole('admin'), async (req, res, next) => {
+  try {
+    const result = await markAbsences(text(req.body.date), { viewer: req.user });
+    req.flash('success', `Marked ${result.created} attendance records for ${result.workDate}; ${result.existing} existing records were left unchanged.`);
+    res.redirect('/admin/jobs');
+  } catch (err) {
+    if (!(err instanceof ValidationError)) return next(err);
+    req.flash('error', err.message);
+    res.redirect('/admin/jobs');
   }
 });
 

@@ -32,6 +32,8 @@ POST/PATCH routes always redirect back with a flash message (PRG pattern). Forms
 | `GET /attendance/me` | My month calendar/table | employee |
 | `POST /attendance/corrections` | Correction request form | employee |
 | `GET /attendance/team` | Team daily/monthly view | manager |
+| `GET /performance` | Manager creates direct-report review; employee reads own reviews | manager, employee |
+| `POST /performance` | Save rating (1–5), period label and comments | manager |
 | `GET /approvals` ★ | Unified approvals inbox (leave, corrections, requisitions, offers, change requests, payroll) filtered by role | manager, hr |
 | `POST /attendance/corrections/:id/review` | | manager |
 | `GET /attendance/months` · `POST /attendance/months/:y/:m/lock` | Lock month & view summary | payroll, hr |
@@ -113,3 +115,5 @@ POST/PATCH routes always redirect back with a flash message (PRG pattern). Forms
 | `POST /admin/jobs/mark-absences` · `/deactivate-leavers` | Manual job triggers | admin |
 | `GET /audit` | Audit log with filters | admin, hr |
 | `GET /reports` | Headcount, leave usage, attendance, payroll summary (P1) | hr |
+
+In-app notifications are not implemented. They are not required by the official Student Guide; internal planning documents conflict about their priority.

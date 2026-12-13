@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { nextSequence } from './Counter.js';
+import { protectFromDeletion } from '../utils/retentionGuard.js';
 
 export const EMPLOYEE_STATUSES = ['onboarding', 'active', 'exiting', 'exited'];
 
@@ -48,6 +49,7 @@ const employeeSchema = new mongoose.Schema(
 
 employeeSchema.index({ manager: 1 });
 employeeSchema.index({ status: 1 });
+protectFromDeletion(employeeSchema, 'Employee');
 
 employeeSchema.virtual('fullName').get(function fullName() {
   return `${this.firstName} ${this.lastName}`.trim();

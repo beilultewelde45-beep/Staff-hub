@@ -3,9 +3,9 @@
 Web-based HRMS covering recruitment → onboarding → records → attendance → leave → payroll → assets → offboarding.
 Currency **UGX**, time zone **Africa/Kampala (UTC+3, no DST)**. No biometrics, no GPS.
 
-**Deadline:** Day 10 = **Mon 30 Nov 2026** (plan starts Sat 21 Nov 2026).
+**Submission deadline:** 14 Dec 2026 (Africa/Kampala).
 
-## Status
+## Original build plan status (superseded by implementation status below)
 
 | Epic | State |
 |------|-------|
@@ -18,6 +18,12 @@ Currency **UGX**, time zone **Africa/Kampala (UTC+3, no DST)**. No biometrics, n
 | E5 Recruitment, E6 Payroll, E8 Offboarding & audit viewer | not started — see [docs/07-tasks.md](docs/07-tasks.md) |
 
 `npm run seed` and `npm run dev:mem` also load demo data: 12 staff (manager@ has a team of 5), five weeks of attendance, leave in every state, assets, and a pending change request.
+
+## Implementation status (13 Dec 2026)
+
+The existing employee, authentication, leave and asset modules remain in place. The project now also includes attendance corrections and absence marking; recruitment through accepted offer conversion and onboarding; payroll approval/locking/payslips; offboarding clearance and scheduled deactivation; an HR/admin audit viewer; and HR summaries. These modules have automated tests. See [docs/08-testing-and-demo.md](docs/08-testing-and-demo.md) for test groups and the demo walkthrough.
+
+Simple performance reviews are implemented: a manager rates and comments on a direct report, and employees can read their own reviews. In-app notifications and charts are not implemented; notifications are not required by the official Student Guide and the internal planning documents assign them conflicting priorities. PAYE/NSSF settings must be checked against current official guidance before use with real payroll.
 
 ## Quick start
 
@@ -61,7 +67,7 @@ Password for all: `Passw0rd!` — change before any real use.
 | assets@staffhub.test | asset, employee |
 | employee@staffhub.test | employee |
 
-Each account sees only its own menu items. Items for modules that aren't built yet are shown greyed out with a "soon" tag.
+Each account sees only its permitted menu items. Some optional stretch features are not included.
 
 ## Project layout
 

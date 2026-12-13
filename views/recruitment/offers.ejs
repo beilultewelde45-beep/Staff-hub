@@ -1,0 +1,12 @@
+<div class="pagehead"><div><h1>Offers</h1><p class="muted">Offers must be approved by HR before they are sent.</p></div></div>
+<section class="card"><% if (!offers.length) { %><p class="muted">No offers yet. Draft one from an application pipeline.</p><% } else { %><div class="stack">
+<% offers.forEach((o) => { %><article class="card"><div class="row between wrap"><div><h2><%= o.application?.fullName || 'Candidate' %> — <%= o.jobTitle %></h2><p><%= o.application?.email %> · <%= o.application?.vacancy?.title %></p><p>Basic salary: <%= fmtUGX(o.basicSalary) %> per month · Start: <%= fmtDate(o.startDate) %></p><p>Status: <strong><%= o.status %></strong></p></div></div>
+<div class="row wrap">
+  <% if (isRecruiter && o.status === 'draft') { %><form method="post" action="/offers/<%= o._id %>/submit"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary">Submit to HR</button></form><% } %>
+  <% if (isHr && o.status === 'pending_approval') { %><form method="post" action="/offers/<%= o._id %>/review"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary" name="decision" value="approve">Approve</button><input name="reason" placeholder="Reason required to reject"><button class="btn danger" name="decision" value="reject">Reject</button></form><% } %>
+  <% if (isRecruiter && o.status === 'approved') { %><form method="post" action="/offers/<%= o._id %>/send"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary">Mark sent</button></form><% } %>
+  <% if (isRecruiter && o.status === 'sent') { %><form method="post" action="/offers/<%= o._id %>/respond"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary" name="decision" value="accepted">Record accepted</button><button class="btn" name="decision" value="declined">Record declined</button></form><% } %>
+  <% if (isHr && o.status === 'accepted' && !o.employee) { %><form method="post" action="/offers/<%= o._id %>/convert"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary">Convert to employee</button></form><% } %>
+  <% if (o.employee) { %><span class="badge b-ok">Employee created</span><% } %>
+</div></article><% }) %>
+</div><% } %></section>

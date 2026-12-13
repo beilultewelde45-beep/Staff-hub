@@ -12,6 +12,7 @@ import { hasAnyRole } from '../config/roles.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { todayKey, isDateKey, dayjs, DATE_KEY } from '../utils/time.js';
 import { log } from './auditService.js';
+import { getSettings } from './settingsService.js';
 import { scheduleFor, holidaysBetween, dayKind, eachDay } from './workdayService.js';
 
 /** Leave longer than this (working days) also needs HR approval (Settings.hrApprovalThresholdDays). */
@@ -124,7 +125,8 @@ async function evaluate(employee, input, { now = new Date() } = {}) {
     available = b.allocated - b.used - b.pending;
   }
 
-  const needsHr = type.requiresHrApproval || workingDays > HR_APPROVAL_THRESHOLD_DAYS;
+  const settings = await getSettings();
+  const needsHr = type.requiresHrApproval || workingDays > (settings.hrApprovalThresholdDays ?? HR_APPROVAL_THRESHOLD_DAYS);
   return { type, start, end, reason, workingDays, available, needsHr, year, schedule, holidays };
 }
 

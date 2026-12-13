@@ -5,7 +5,13 @@
   const w = widgets;
   const tile = (label, value, href, tone) => ({ label, value, href, tone });
   const tiles = [];
-  if (w.approvals) tiles.push(tile('Leave waiting for you', w.approvals.leave, '/approvals', w.approvals.leave ? 'warn' : ''));
+  if (w.approvals) {
+    tiles.push(tile('Leave waiting for you', w.approvals.leave || 0, '/approvals', w.approvals.leave ? 'warn' : ''));
+    if (w.approvals.corrections) tiles.push(tile('Corrections to review', w.approvals.corrections, '/approvals', 'warn'));
+    if (w.approvals.requisitions) tiles.push(tile('Position requests to review', w.approvals.requisitions, '/requisitions', 'warn'));
+    if (w.approvals.offers) tiles.push(tile('Offers to review', w.approvals.offers, '/offers', 'warn'));
+  }
+  if (w.recruitment) tiles.push(tile('Open vacancies', w.recruitment.openVacancies, '/vacancies', ''));
   if (w.org && currentUser.roles.includes('hr')) tiles.push(tile('Change requests', w.org.changeRequests, '/change-requests', w.org.changeRequests ? 'warn' : ''));
   if (w.team) tiles.push(tile('My team in today', `${w.team.present + w.team.late} / ${w.team.size}`, '/attendance/team', ''));
   if (w.org) tiles.push(tile('Headcount', w.org.headcount, currentUser.roles.some((r) => ['hr', 'payroll'].includes(r)) ? '/employees' : null, ''));

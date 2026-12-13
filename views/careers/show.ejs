@@ -1,0 +1,13 @@
+<a class="btn mb" href="/careers">← Open jobs</a>
+<h1><%= vacancy.title %></h1><p class="muted"><%= vacancy.location %> · Applications close <%= vacancy.closingDate %> (Kampala time)</p>
+<section class="card mb"><h2>About this role</h2><p style="white-space:pre-wrap"><%= vacancy.description %></p><% if (vacancy.requirements) { %><h3>Requirements</h3><p style="white-space:pre-wrap"><%= vacancy.requirements %></p><% } %></section>
+<section class="card"><h2>Apply</h2><% if (formError) { %><div class="alert bad"><%= formError %></div><% } %>
+<form method="post" action="/careers/<%= vacancy.slug %>/apply" class="stack">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div><label for="fullName">Full name</label><input id="fullName" name="fullName" maxlength="160" value="<%= values.fullName || '' %>" required></div>
+  <div><label for="email">Email</label><input id="email" type="email" name="email" maxlength="160" value="<%= values.email || '' %>" required></div>
+  <div><label for="phone">Phone (optional)</label><input id="phone" name="phone" maxlength="40" value="<%= values.phone || '' %>"></div>
+  <div><label for="cvUrl">CV link (optional)</label><input id="cvUrl" type="url" name="cvUrl" maxlength="500" value="<%= values.cvUrl || '' %>" placeholder="https://"></div>
+  <div><label for="coverLetter">Cover letter (optional)</label><textarea id="coverLetter" name="coverLetter" maxlength="5000"><%= values.coverLetter || '' %></textarea></div>
+  <button class="btn primary">Submit application</button>
+</form></section>

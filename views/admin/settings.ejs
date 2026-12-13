@@ -1,0 +1,11 @@
+<div class="pagehead"><div><h1>System settings</h1><p class="muted">Settings that affect leave approvals, lateness defaults and payroll. Tax and contribution figures are editable; verify them with current Ugandan requirements before relying on real payroll.</p></div></div>
+<section class="card"><form method="post" action="/admin/settings" class="stack">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="_method" value="PATCH">
+  <div class="grid g2"><div><label>Default grace period (minutes)</label><input type="number" name="graceMinutesDefault" min="0" max="240" value="<%= settings.graceMinutesDefault %>" required></div><div><label>Leave days that require HR approval</label><input type="number" name="hrApprovalThresholdDays" min="1" max="365" value="<%= settings.hrApprovalThresholdDays %>" required></div>
+  <div><label>Employee NSSF rate (decimal)</label><input type="number" name="nssfEmployeeRate" min="0" max="1" step="0.001" value="<%= settings.nssfEmployeeRate %>" required></div><div><label>Employer NSSF rate (decimal)</label><input type="number" name="nssfEmployerRate" min="0" max="1" step="0.001" value="<%= settings.nssfEmployerRate %>" required></div></div>
+  <label><input type="checkbox" name="absenceDeductionEnabled" value="on" <%= settings.absenceDeductionEnabled ? 'checked' : '' %>> Deduct unpaid leave and unexcused absences from the monthly basic pay</label>
+  <h2>Monthly PAYE bands (UGX)</h2><p class="muted small">Each row has a lower bound, optional upper bound, rate and cumulative tax base. The last upper bound may be blank.</p>
+  <div class="table-wrap"><table><thead><tr><th>From UGX</th><th>To UGX (exclusive; blank = no limit)</th><th>Rate (decimal)</th><th>Base tax UGX</th></tr></thead><tbody>
+    <% settings.payeBands.forEach((b) => { %><tr><td><input name="payeFrom" type="number" min="0" value="<%= b.from %>" required></td><td><input name="payeTo" type="number" min="0" value="<%= b.to ?? '' %>"></td><td><input name="payeRate" type="number" min="0" max="1" step="0.001" value="<%= b.rate %>" required></td><td><input name="payeBase" type="number" min="0" value="<%= b.base %>" required></td></tr><% }) %>
+  </tbody></table></div><button class="btn primary">Save settings</button>
+</form></section>

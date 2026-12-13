@@ -1,0 +1,5 @@
+<div class="pagehead"><div><h1>Attendance jobs</h1><p class="muted">Fill missing attendance for a past date or today. Existing records are preserved.</p></div></div>
+<section class="card"><form method="post" action="/admin/jobs/mark-absences" class="row wrap">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><label for="date">Work date</label><input id="date" type="date" name="date" value="<%= today %>" required><button class="btn primary">Mark absences</button>
+</form><p class="muted small">Approved leave, holidays and scheduled days off receive their matching attendance status. Re-running the job does not overwrite existing entries.</p></section>
+<section class="card mt"><h2>Deactivate leavers</h2><p class="muted">Deactivate accounts after their last working day and retain employee records.</p><form method="post" action="/admin/jobs/deactivate-leavers"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn danger">Run deactivation</button></form></section>

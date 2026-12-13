@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { protectFromDeletion } from '../utils/retentionGuard.js';
 
 // Available = allocated − used − pending (BR-L8).
 const leaveBalanceSchema = new mongoose.Schema(
@@ -14,6 +15,7 @@ const leaveBalanceSchema = new mongoose.Schema(
 );
 
 leaveBalanceSchema.index({ employee: 1, leaveType: 1, year: 1 }, { unique: true });
+protectFromDeletion(leaveBalanceSchema, 'Leave balance');
 
 leaveBalanceSchema.virtual('available').get(function available() {
   return this.allocated - this.used - this.pending;

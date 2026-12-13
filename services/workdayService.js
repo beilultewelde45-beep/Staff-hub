@@ -3,6 +3,7 @@ import { Holiday } from '../models/Holiday.js';
 import { WorkSchedule } from '../models/WorkSchedule.js';
 import { dayjs, isDateKey, DATE_KEY } from '../utils/time.js';
 import { ValidationError } from '../utils/errors.js';
+import { getSettings } from './settingsService.js';
 
 /** Used when an employee has no schedule assigned. */
 export const DEFAULT_SCHEDULE = Object.freeze({ name: 'Standard', workDays: [1, 2, 3, 4, 5], startTime: '08:00', endTime: '17:00', graceMinutes: 15 });
@@ -38,7 +39,8 @@ export async function scheduleFor(employee) {
     const s = await WorkSchedule.findById(employee.schedule).lean();
     if (s) return s;
   }
-  return DEFAULT_SCHEDULE;
+  const settings = await getSettings();
+  return { ...DEFAULT_SCHEDULE, graceMinutes: settings.graceMinutesDefault ?? DEFAULT_SCHEDULE.graceMinutes };
 }
 
 /**

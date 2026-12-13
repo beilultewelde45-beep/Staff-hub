@@ -1,0 +1,4 @@
+<h1>Open jobs</h1>
+<p class="muted">Apply directly. You do not need a StaffHub account.</p>
+<% if (!vacancies.length) { %><p class="muted">There are no open vacancies right now.</p><% } %>
+<% vacancies.forEach((v) => { %><section class="card mb"><h2><a href="/careers/<%= v.slug %>"><%= v.title %></a></h2><p class="muted"><%= v.location %> · Apply by <%= v.closingDate %></p><p><%= v.description.slice(0, 220) %><%= v.description.length > 220 ? '…' : '' %></p></section><% }) %>

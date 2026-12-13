@@ -67,6 +67,14 @@ Legend: **DB** = index/schema constraint · **SVC** = service function · **MW**
 | BR-G4 | History of important changes & approvals | `AuditLog` append-only; viewer page | T-G4 |
 | BR-G5 | Kampala time, UGX | `utils/time.js`, `utils/money.js`; all views use helpers | T-G5 |
 
+## Additional rules implemented during the project audit
+
+| ID | Rule | Enforcement | Test |
+|----|------|-------------|------|
+| BR-G6 | Audit records are viewable only by HR/admin and can be filtered | `auditViewerService.searchAudit` + `requireRole` | `tests/auditReports.test.js` |
+| BR-G7 | HR reports, including payroll totals, require HR role | `reportService.buildReports` | `tests/auditReports.test.js` |
+| BR-X4 | Employee and payroll history is retained | `protectFromDeletion` on retained models | `tests/offboarding.test.js` and model guards |
+
 ## Uganda payroll reference (store in Settings, verify before submission)
 
 Monthly PAYE, resident individual (commonly used bands — **confirm with current URA tables**):

@@ -151,7 +151,8 @@ describe('review: approve', () => {
 
   test('if the pay record disappeared, approval is refused and the request stays pending', async () => {
     const row = await submit(graceV, bank());
-    await Compensation.deleteOne({ employee: grace._id });
+    // Simulate a legacy/corrupt database row missing outside application flows.
+    await Compensation.collection.deleteOne({ employee: grace._id });
     await assert.rejects(() => review(hr, row._id, { decision: 'approve' }), /no pay record/);
     assert.equal((await ProfileChangeRequest.findById(row._id).lean()).status, 'pending');
   });

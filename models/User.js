@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { ROLE_KEYS } from '../config/roles.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
+import { protectFromDeletion } from '../utils/retentionGuard.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -29,6 +30,7 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+protectFromDeletion(userSchema, 'User');
 
 userSchema.methods.setPassword = async function setPassword(plain) {
   this.passwordHash = await hashPassword(plain);

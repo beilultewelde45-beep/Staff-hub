@@ -1,0 +1,13 @@
+<div class="pagehead"><div><h1><%= vacancy.title %> — applicants</h1><p class="muted"><%= applications.length %> applications · <%= vacancy.status %></p></div><a class="btn" href="/vacancies">Back to vacancies</a></div>
+<% if (!applications.length) { %><section class="card"><p class="muted">No applications have been received.</p></section><% } %>
+<% applications.forEach((a) => { %><section class="card mb"><div class="row between wrap"><div><h2><%= a.fullName %></h2><p><a href="mailto:<%= a.email %>"><%= a.email %></a> · <%= a.phone || 'No phone' %></p><p class="muted">Applied <%= fmtDateTime(a.createdAt) %> · Stage: <strong><%= a.status %></strong></p></div><% if (a.cvUrl) { %><a class="btn" href="<%= a.cvUrl %>" target="_blank" rel="noopener">CV link</a><% } %></div>
+<% if (a.coverLetter) { %><p style="white-space:pre-wrap"><%= a.coverLetter %></p><% } %>
+<% if (!isHr && ['submitted','shortlisted','interview'].includes(a.status)) { %><div class="row wrap mb">
+  <form method="post" action="/applications/<%= a._id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn primary" name="status" value="shortlisted">Shortlist</button></form>
+  <form method="post" action="/applications/<%= a._id %>/status" class="row"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input name="reason" placeholder="Reason required to reject"><button class="btn danger" name="status" value="rejected">Reject</button></form>
+</div>
+<div class="grid g2 mb"><form method="post" action="/applications/<%= a._id %>/interviews" class="card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><h3>Schedule interview</h3><label>Date and time (Kampala)</label><input type="datetime-local" name="scheduledAt" required><label>Mode</label><select name="mode"><option value="in_person">In person</option><option value="phone">Phone</option><option value="online">Online</option></select><label>Notes</label><textarea name="notes" maxlength="2000"></textarea><button class="btn">Schedule</button></form>
+<form method="post" action="/applications/<%= a._id %>/offer" class="card"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><h3>Draft offer</h3><label>Basic monthly salary (UGX)</label><input name="basicSalary" inputmode="numeric" required><label>Start date</label><input type="date" name="startDate" required><button class="btn primary">Create offer</button></form></div><% } %>
+<% a.interviews.forEach((i) => { %><p class="muted">Interview: <%= fmtDateTime(i.scheduledAt) %> · <%= i.mode.replace('_',' ') %> · <%= i.outcome %></p><% }) %>
+<% if (a.offer) { %><p><a href="/offers">Offer status: <strong><%= a.offer.status %></strong></a></p><% } %>
+</section><% }) %>

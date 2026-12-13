@@ -12,7 +12,7 @@
 | Passwords | `bcrypt` (cost 12) | Standard |
 | Validation | `express-validator` | Declarative per route |
 | Time | `dayjs` + `utc` + `timezone` plugins | Kampala conversions |
-| Jobs | `node-cron` (timezone `Africa/Kampala`) | Absence marking, deactivation |
+| Jobs | Built-in interval scheduler reading `Africa/Kampala` time | Absence marking at 23:55 and leaver deactivation at 00:10 |
 | Security | `helmet`, `express-rate-limit` (login), `csrf-sync`, `method-override` | Basic hardening |
 | Tests | `node:test` + `supertest` + `mongodb-memory-server` | Rule tests without Atlas |
 | Deploy | Render web service + Atlas free tier | Free, quick |
@@ -69,6 +69,7 @@ staffhub/
 | Assets | | R | | | | ✔ | S acknowledge |
 | Exit cases | | ✔ | | T handover task | loan clearance | asset clearance | S own tasks |
 | Audit log | ✔ | ✔ | | | | | |
+| Performance reviews | | | | direct reports | | | own reviews |
 
 ## 4. Privacy design
 
@@ -112,6 +113,8 @@ A helper `assertTransition(machine, from, to)` throws on illegal moves — one p
 | `deactivateLeavers(today)` | 00:10 daily | Admin → "Run deactivation now" |
 
 Both idempotent (safe to re-run).
+
+The scheduler checks every 30 seconds and invokes each job once when its Kampala minute arrives. Admin-only manual controls are available for demo runs.
 
 ## 9. Error handling & security
 

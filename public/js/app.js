@@ -1,5 +1,6 @@
 // Small progressive enhancements only — every page works without JS.
 document.addEventListener('DOMContentLoaded', () => {
+  document.querySelector('[data-print-page]')?.addEventListener('click', () => window.print());
   const sidebar = document.getElementById('sidebar');
   const toggle = document.querySelector('[data-menu-toggle]');
   if (!sidebar || !toggle) return;
