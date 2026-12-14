@@ -19,7 +19,12 @@ import { seedReference } from '../seed/seedReference.js';
 import { openExitCase, getExitCase, completeClearance, closeExitCase, deactivateLeavers } from '../services/offboardingService.js';
 import { createDailyJobRunner } from '../jobs/daily.js';
 
-const dayBefore = new Date('2026-12-13T12:00:00Z');
+// Keep the fixture ahead of the real Kampala date so the service's
+// last-working-day rule remains meaningful whenever the suite is run.
+const lastWorkingDay = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const lastWorkingDayUtc = new Date(`${lastWorkingDay}T18:00:00Z`); // 21:00 EAT
+const dayBefore = new Date(`${lastWorkingDay}T12:00:00Z`);
+dayBefore.setUTCDate(dayBefore.getUTCDate() - 1);
 let app;
 let hr;
 let manager;
@@ -50,7 +55,7 @@ beforeEach(async () => {
 
 describe('exit case and clearance', () => {
   test('HR opens case, employee becomes exiting, and close waits for all required clearance', async () => {
-    const exit = await openExitCase(hr, { employee: String(target._id), type: 'resignation', lastWorkingDay: '2026-12-14', reason: 'Employee submitted notice.' });
+    const exit = await openExitCase(hr, { employee: String(target._id), type: 'resignation', lastWorkingDay, reason: 'Employee submitted notice.' });
     assert.equal((await Employee.findById(target._id)).status, 'exiting');
     assert.equal(exit.clearance.length, 6);
     await assert.rejects(() => closeExitCase(hr, exit._id), /Clearance is incomplete/);
@@ -71,13 +76,13 @@ describe('exit case and clearance', () => {
     const asset = await Asset.create({ name: 'Work laptop', tag: 'AST-EXIT-1', status: 'assigned' });
     await AssetAssignment.create({ asset: asset._id, employee: target._id, issuedBy: assetUser._id, issuedAt: dayBefore, open: true });
     const loan = await Loan.create({ employee: target._id, principal: 100000, monthlyInstalment: 25000, balance: 75000, status: 'active' });
-    const exit = await openExitCase(hr, { employee: String(target._id), lastWorkingDay: '2026-12-14', reason: 'End of contract.' });
+    const exit = await openExitCase(hr, { employee: String(target._id), lastWorkingDay, reason: 'End of contract.' });
     const waiting = await getExitCase(assetUser, exit._id);
     assert.equal(waiting.auto.openAssets, 1);
     assert.equal(waiting.auto.loans, 1);
     assert.equal(waiting.canClose, false);
     await assert.rejects(() => completeClearance(assetUser, exit._id, 'assets'), /completed automatically/);
-    await assert.rejects(() => openExitCase(manager, { employee: String(target._id), lastWorkingDay: '2026-12-14', reason: 'No access.' }), { name: 'ForbiddenError' });
+    await assert.rejects(() => openExitCase(manager, { employee: String(target._id), lastWorkingDay, reason: 'No access.' }), { name: 'ForbiddenError' });
     await AssetAssignment.updateOne({ asset: asset._id }, { $set: { open: false, returnedAt: dayBefore } });
     await Loan.updateOne({ _id: loan._id }, { $set: { status: 'settled', balance: 0 } });
     const clearedAuto = await getExitCase(hr, exit._id);
@@ -86,10 +91,10 @@ describe('exit case and clearance', () => {
   });
 
   test('accounts deactivate only after the Kampala last working day and records remain', async () => {
-    const exit = await openExitCase(hr, { employee: String(target._id), lastWorkingDay: '2026-12-14', reason: 'Notice.' });
-    const before = await deactivateLeavers({ viewer: admin, now: new Date('2026-12-14T18:00:00Z') }); // 21:00 EAT, still last day
+    const exit = await openExitCase(hr, { employee: String(target._id), lastWorkingDay, reason: 'Notice.' });
+    const before = await deactivateLeavers({ viewer: admin, now: lastWorkingDayUtc }); // 21:00 EAT, still last day
     assert.equal(before.deactivated, 0);
-    const after = await deactivateLeavers({ viewer: admin, now: new Date('2026-12-14T21:00:00Z') }); // 00:00 EAT on 15 Dec
+    const after = await deactivateLeavers({ viewer: admin, now: new Date(lastWorkingDayUtc.getTime() + 3 * 60 * 60 * 1000) }); // 00:00 EAT the following day
     assert.equal(after.deactivated, 1);
     assert.equal((await User.findById(employee._id)).isActive, false);
     assert.equal((await Employee.findById(target._id)).status, 'exited');
@@ -98,7 +103,7 @@ describe('exit case and clearance', () => {
   });
 
   test('role protected exit pages render and reject unrelated users', async () => {
-    const exit = await openExitCase(hr, { employee: String(target._id), lastWorkingDay: '2026-12-14', reason: 'Notice.' });
+    const exit = await openExitCase(hr, { employee: String(target._id), lastWorkingDay, reason: 'Notice.' });
   const agent = (await import('supertest')).default.agent(app);
     const loginPage = await agent.get('/login');
     const token = /name="_csrf" value="([^"]+)"/.exec(loginPage.text)[1];

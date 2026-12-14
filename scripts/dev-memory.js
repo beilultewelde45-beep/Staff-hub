@@ -9,7 +9,12 @@ import { seedEmployees } from '../seed/seedEmployees.js'; // <-- NEW (E-02)
 import { seedReference } from '../seed/seedReference.js';
 import { seedDemo } from '../seed/seedDemo.js';
 
-const replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+// Match the test harness: WiredTiger is transaction-capable and works across
+// platforms. Give mongod extra time to launch on slower Windows environments.
+const replSet = await MongoMemoryReplSet.create({
+  replSet: { count: 1, storageEngine: 'wiredTiger' },
+  instanceOpts: [{ launchTimeout: 30_000 }],
+});
 await connectDB(replSet.getUri('staffhub'));
 await seedUsers();
 await seedEmployees(); // <-- NEW (E-02)
