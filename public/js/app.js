@@ -1,6 +1,15 @@
 // Small progressive enhancements only — every page works without JS.
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('[data-print-page]')?.addEventListener('click', () => window.print());
+  document.querySelector('[data-password-toggle]')?.addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    const password = document.getElementById('password');
+    if (!password) return;
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
   const sidebar = document.getElementById('sidebar');
   const toggle = document.querySelector('[data-menu-toggle]');
   if (!sidebar || !toggle) return;

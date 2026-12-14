@@ -1,19 +1,47 @@
-<h1>Sign in</h1>
-<p class="muted mb">Use your work email. Never share your password.</p>
-
-<% if (error) { %>
-  <div class="alert bad" role="alert"><%= error %></div>
-<% } %>
-
-<form method="post" action="/login" class="stack" novalidate>
-  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <div>
-    <label for="email">Work email <span class="req">*</span></label>
-    <input id="email" name="email" type="email" autocomplete="username" required value="<%= email %>" autofocus>
+<section class="login-intro" aria-labelledby="login-title">
+  <span class="login-kicker"><span class="login-kicker-dot"></span><span class="login-new">NEW</span> Your people, in one place</span>
+  <h1 id="login-title">Run your people operations<br>with a <span>Simpler, Connected,<br>&amp; Empowered Team.</span></h1>
+  <p class="login-description">A simpler way to support your people, stay on top of work, and help everyone do their best.</p>
+  <div class="login-note"><span class="login-note-mark" aria-hidden="true">✦</span><span><strong>7 roles · 8 HR processes · one place</strong><br>Everything your team needs to make work feel more human.</span></div>
+  <div class="login-art" aria-hidden="true">
+    <svg viewBox="0 0 620 250" role="presentation" focusable="false">
+      <defs>
+        <linearGradient id="login-swoosh" x1="0" x2="1"><stop stop-color="#0d8277" stop-opacity="0"/><stop offset=".48" stop-color="#23c9ae" stop-opacity=".75"/><stop offset="1" stop-color="#0d8277" stop-opacity="0"/></linearGradient>
+        <linearGradient id="login-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20544f"/><stop offset="1" stop-color="#081a1b"/></linearGradient>
+      </defs>
+      <path d="M0 193 C145 145 238 233 365 163 S526 114 620 51" fill="none" stroke="url(#login-swoosh)" stroke-width="34" opacity=".4"/>
+      <path d="M0 202 C140 159 241 235 366 170 S523 124 620 61" fill="none" stroke="#26bea8" stroke-opacity=".45" stroke-width="2"/>
+      <g transform="translate(350 20)">
+        <path d="M0 28 112 0l105 32v154l-108 36L0 185z" fill="url(#login-glass)" stroke="#6bb3a6" stroke-opacity=".45" stroke-width="2"/>
+        <path d="m112 0-3 222M0 28l109 33 108-29M0 80l109 31 108-31M0 132l109 32 108-31M35 17v179m39-188v203m75-205v196m38-184v168" fill="none" stroke="#83b8aa" stroke-opacity=".28" stroke-width="2"/>
+        <path d="m145 222 72-24v-25l-72 24z" fill="#ef8137" opacity=".92"/>
+      </g>
+      <g transform="translate(285 91) rotate(-15)"><rect width="84" height="34" rx="8" fill="#143e3c" stroke="#70afa3"/><circle cx="15" cy="17" r="5" fill="#ef8137"/><path d="M27 12h42M27 20h32" stroke="#b8d4cc" stroke-width="3"/></g>
+      <g transform="translate(534 132) rotate(12)"><path d="M8 0h32l8 12v36H0V12z" fill="#194341" stroke="#77b9ad"/><circle cx="24" cy="21" r="7" fill="#ef8137"/></g>
+    </svg>
   </div>
-  <div>
-    <label for="password">Password <span class="req">*</span></label>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
+</section>
+
+<section class="login-panel" aria-labelledby="signin-title">
+  <div class="login-panel-head">
+    <span class="login-eyebrow">STAFFHUB ACCOUNT</span>
+    <h2 id="signin-title"><span aria-hidden="true">👋</span> Welcome back</h2>
+    <p>Sign in with your work email to continue.</p>
   </div>
-  <button type="submit" class="btn primary big full">Sign in</button>
-</form>
+  <% if (error) { %>
+    <div class="alert bad" role="alert"><%= error %></div>
+  <% } %>
+  <form method="post" action="/login" class="stack login-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div>
+      <label for="email">Work email <span class="req">*</span></label>
+      <span class="login-field-icon" aria-hidden="true">✉</span><input class="login-input has-icon" id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" required value="<%= email %>" autofocus>
+    </div>
+    <div>
+      <label for="password">Password <span class="req">*</span></label>
+      <span class="login-field-icon" aria-hidden="true">♙</span><input class="login-input has-icon has-toggle" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">◎</button>
+    </div>
+    <button type="submit" class="btn primary big full login-submit">Sign in <span aria-hidden="true">→</span></button>
+  </form>
+  <p class="login-help">Need access? Contact your StaffHub administrator.</p>
+</section>

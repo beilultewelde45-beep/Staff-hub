@@ -7,6 +7,26 @@
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+  <% if (title === 'Sign in') { %>
+  <main class="auth-page">
+    <div class="auth-shell">
+      <header class="auth-header">
+        <a class="logo logo-dark auth-logo" href="/login" aria-label="StaffHub home"><span>SH</span>StaffHub</a>
+        <nav class="auth-header-links" aria-label="Public links">
+          <a href="/careers">Careers <span aria-hidden="true">↗</span></a>
+          <a href="/login">StaffHub</a>
+        </nav>
+      </header>
+      <div class="auth-content">
+        <% if (flash.success.length || flash.error.length) { %>
+          <div class="auth-flashes"><%- include('../partials/flash') %></div>
+        <% } %>
+        <%- body %>
+      </div>
+      <footer class="auth-footer"><span>© StaffHub</span><span>People make the difference.</span></footer>
+    </div>
+  </main>
+  <% } else { %>
   <div class="center">
     <div class="card public-card">
       <div class="logo logo-dark"><span>SH</span>StaffHub</div>
@@ -14,5 +34,6 @@
       <%- body %>
     </div>
   </div>
+  <% } %>
 </body>
 </html>
