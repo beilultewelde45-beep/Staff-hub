@@ -6,17 +6,17 @@ export const NAV = [
     label: 'Overview',
     items: [
       { href: '/', text: 'Dashboard', roles: ['*'], ready: true },
-      { href: '/approvals', text: 'Approvals', roles: ['manager', 'hr'] },
+      { href: '/approvals', text: 'Approvals', roles: ['manager', 'hr'], ready: true },
     ],
   },
   {
     label: 'Me',
     items: [
-      { href: '/attendance/me', text: 'My attendance', roles: ['employee'] },
+      { href: '/attendance/me', text: 'My attendance', roles: ['employee'], ready: true },
       { href: '/attendance/corrections', text: 'Attendance corrections', roles: ['employee'], ready: true },
-      { href: '/leave', text: 'Leave', roles: ['employee'] },
+      { href: '/leave', text: 'Leave', roles: ['employee'], ready: true },
       { href: '/me/payslips', text: 'Payslips', roles: ['employee'], ready: true },
-      { href: '/me/assets', text: 'My assets', roles: ['employee'] },
+      { href: '/me/assets', text: 'My assets', roles: ['employee'], ready: true },
       { href: '/me', text: 'My profile', roles: ['employee'], ready: true }, // ready: true <-- CHANGED (E-06)
     ],
   },
@@ -25,7 +25,7 @@ export const NAV = [
     items: [
       { href: '/employees', text: 'Employees', roles: ['hr', 'manager', 'payroll'], ready: true }, // ready: true <-- CHANGED (E-04)
       { href: '/change-requests', text: 'Change requests', roles: ['hr'], ready: true }, // <-- NEW (E-07)
-      { href: '/attendance/team', text: 'Team attendance', roles: ['manager'] },
+      { href: '/attendance/team', text: 'Team attendance', roles: ['manager'], ready: true },
       { href: '/performance', text: 'Performance reviews', roles: ['manager', 'employee'], ready: true },
       { href: '/onboarding', text: 'Onboarding', roles: ['hr', 'manager', 'asset', 'employee'], ready: true },
       { href: '/exits', text: 'Offboarding', roles: ['hr', 'asset', 'payroll', 'manager', 'employee', 'admin'], ready: true },
@@ -46,7 +46,7 @@ export const NAV = [
       { href: '/payroll', text: 'Payroll', roles: ['payroll', 'hr'], ready: true },
       { href: '/payroll/adjustments', text: 'Adjustments', roles: ['payroll', 'hr'], ready: true },
       { href: '/loans', text: 'Staff loans', roles: ['payroll'], ready: true },
-      { href: '/assets', text: 'Assets', roles: ['asset', 'hr'] },
+      { href: '/assets', text: 'Assets', roles: ['asset', 'hr'], ready: true },
     ],
   },
   {
